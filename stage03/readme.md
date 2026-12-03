@@ -115,7 +115,7 @@ These pathway differences explain why the subtypes have distinct clinical behavi
 
 1. **Batch confounding.** As documented in Stages 1–2, the processing batch is confounded with the Basal/HER2 vs Luminal split. The Basal vs Luminal A and HER2 vs Luminal A signatures are therefore **partially confounded with a technical variable**. The batch-clean contrasts (Basal vs HER2, Luminal A vs Luminal B) provide the cleanest subtype-specific signal and should be emphasized in downstream interpretation.
 
-2. **Enrichr background.** `enrichr()` uses Enrichr's fixed gene universe rather than our custom 14,056-gene background, which can introduce mild bias; this is a known limitation of the tool.
+2. **Enrichr background.** `enrichr()` uses Enrichr's fixed gene universe rather than my custom 14,056-gene background, which can introduce mild bias; this is a known limitation of the tool.
 
 3. **Probe-to-gene collapse.** Multi-mapping probes were resolved by taking the maximum |log2FC| per gene, and `;`-separated multi-gene probes were expanded to all listed genes. This is a standard but imperfect resolution.
 
@@ -134,6 +134,8 @@ Step 2 requires network access to the Enrichr API.
 
 ## Next Stage
 
-### Stage 4: Reproduce a Published Paper
+### Stage 4: Characterize & transfer the TCGA immune subtypes (C1-C6)
 
-Reproduce the subtype transcriptomic analysis from a published study (e.g., TCGA-BRCA, Nature 2012, or the PAM50 classifier paper) to validate the approach against the literature.
+Characterize Thorsson et al. 2018's C1-C6 immune subtypes in breast cancer and
+build a transferable model for cross-cohort validation, the foundation for the
+project's immunotherapy-biomarker preprint.

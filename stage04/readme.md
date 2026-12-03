@@ -1,18 +1,23 @@
-# Stage 4 — Reproduce Thorsson et al. 2018 (The Immune Landscape of Cancer)
+# Stage 4: Characterize & transfer the TCGA immune subtypes (C1-C6)
 
 ## Goal
 
-Reproduce the TCGA pan-cancer immune-subtype classification (C1–C6) from
-Thorsson et al., *Immunity* 2018, and extend it to breast cancer with
-cross-cohort validation in METABRIC : the foundation for a preprint.
+Characterize Thorsson's C1–C6 immune subtypes in breast cancer and build a
+transferable model for cross-cohort validation, the foundation for the
+project's immunotherapy-bio-marker preprint.
+
+This is a **partial reproduction**: I use Thorsson's published determinant
+scores and subtype labels, rather than re-deriving the single-sample gene-set
+scores (ssGSEA) from raw expression.
 
 ## Preprint contribution
 
-> **"Reproduction and cross-cohort validation of the TCGA immune subtypes (C1–C6) in breast cancer."**
+> **"Characterization and cross-cohort transfer of the TCGA immune subtypes
+> (C1–C6) in breast cancer, as an immunotherapy biomarker."**
 
-- Re-derive C1–C6 from raw TCGA-BRCA expression and quantify concordance.
-- Cross-validate C1–C6 in METABRIC (independent, microarray platform).
-- Map C1–C6 onto PAM50 and prognosis in BRCA.
+- Verify the C1–C6 structure is recoverable from the determinants (re-clustering).
+- Characterize C1–C6 in BRCA: distribution, PAM50 mapping, survival, immune-cell composition.
+- Build a transferable model (nearest-centroid) and validate in METABRIC.
 
 ## Paper reference
 
@@ -20,49 +25,54 @@ Thorsson V, Gibbs DL, Brown SD, et al. "The Immune Landscape of Cancer."
 *Immunity* 48(4):812–830 (2018). DOI 10.1016/j.immuni.2018.03.023.
 Free full text + supplementary: Europe PMC **PMC5982584**.
 
-## Data sources
+## Data & inputs (all acquired)
 
 | Data | Source | Status |
 |---|---|---|
-| TCGA-BRCA expression (RSEM) | cBioPortal `brca_tcga_pan_can_atlas_2018` | ✅ open |
-| TCGA-BRCA clinical (PAM50, OS, TMB) | cBioPortal (same study) | ✅ open |
-| METABRIC expression + clinical | cBioPortal `brca_metabric` | ✅ open |
-| **C1–C6 gold-standard labels** | Thorsson supplementary (PMC5982584) | ⚠️ see note |
+| TCGA-BRCA expression (RSEM) | cBioPortal `brca_tcga_pan_can_atlas_2018` | downloaded |
+| TCGA-BRCA clinical (PAM50, OS, TMB) | cBioPortal (same study) | downloaded |
+| METABRIC expression + clinical | cBioPortal `brca_metabric` | downloaded |
+| **C1–C6 labels + 5 determinants** | Thorsson suppl. `mmc2.xlsx` (`ars.els-cdn.com`) | extracted |
 
-### C1–C6 labels (gold standard)
+The `mmc2.xlsx` sheet `PanImmune_MS` holds, per TCGA sample: the `Immune Subtype`
+(C1–C6), the five determinants (Wound Healing, Macrophage Regulation,
+Lymphocyte Infiltration, IFN-γ Response, TGF-β Response), `TCGA Subtype` (PAM50),
+survival, TMB/aneuploidy, and CIBERSORT cell fractions: 11,080 samples, of
+which 1,087 are BRCA.
 
-The per-sample immune-subtype assignments (C1–C6) are **not** in cBioPortal.
-FireBrowse (which used to host them) is currently down. The reliable open
-source is the **Thorsson 2018 supplementary tables** (free via Europe PMC
-`PMC5982584`), which annotate the ~10,000 TCGA samples by immune subtype.
-This needs to be extracted and mapped to the BRCA sample IDs.
+### On the ~160 signatures (deliberately not used)
 
-## Method (to reproduce)
+The ~160 immune-signature gene lists are **not** in the Cell Press supplementary
+(`mmc3`–`mmc7` are driver-event, pMHC, and TCR tables). Rather than hunt them
+from a separate resource, this stage is scoped as a **partial reproduction**: I
+use the published determinants directly and do **not** re-derive the ssGSEA step.
 
-1. Compute **ssGSEA** scores for the ~160 immune signatures (from supplementary)
-   across TCGA-BRCA.
-2. Aggregate into the **5 immune determinants**.
-3. Cluster into 6 subtypes; compare to published C1–C6 (adjusted Rand index).
-4. Reproduce key associations (PAM50, survival, TMB/aneuploidy).
-5. Extend: project onto METABRIC; map to PAM50; test survival.
+## Method
+
+1. **Verify**: re-cluster the 5 determinants into 6 clusters; concordance
+   (adjusted Rand index) vs the published C1–C6 labels.
+2. **Characterize**:C1–C6 in BRCA: distribution, PAM50 × C1–C6 cross-tab,
+   Kaplan-Meier survival, CIBERSORT fractions, TMB/aneuploidy.
+3. **Transfer**: nearest-centroid model (TCGA expression → C1–C6), applied to
+   METABRIC.
+4. **Validate**: survival + PAM50 mapping + distribution comparison in METABRIC.
 
 ## Scripts
 
 ```text
-01_download_data.py   # cBioPortal clinical + expression (this stage)
+01_download_data.py   # cBioPortal clinical + expression (done)
 ```
 
 ## Reproducibility
 
 ```text
-python stage04/01_download_data.py
+python stage04/01_download_data.py tcga_brca
+python stage04/01_download_data.py metabric
 ```
 
-(Subsequent scripts for signature scoring, clustering, and validation are
-added in later phases.)
+(Label extraction, re-clustering, and transfer scripts are added in the next phases.)
 
 ## Next steps
 
-- Extract the ~160 immune signatures + C1–C6 labels from the Thorsson
-  supplementary.
-- Add signature-scoring (`02_signatures.py`) and clustering (`03_subtypes.py`).
+- **Stage 5** bridge: PAM50 ↔ C1–C6 mapping.
+- **Stage 6** transfer: C1–C6 → METABRIC.

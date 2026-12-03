@@ -63,6 +63,11 @@ stage02/results/DE_LuminalB_vs_LuminalA_annotated.csv
 stage03/results/gene_lists.json
 stage03/results/ora/ora_all_terms.csv
 
+
+# ============================================================
+# Large downloaded data (Stage 4)
+# ============================================================
+stage04/Thorsson_mmc2.xlsx
 # ============================================================
 # R / renv
 # ============================================================
