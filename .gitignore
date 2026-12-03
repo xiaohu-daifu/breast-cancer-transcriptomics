@@ -65,9 +65,10 @@ stage03/results/ora/ora_all_terms.csv
 
 
 # ============================================================
-# Large downloaded data (Stage 4)
+# Large downloaded / extracted data (Stage 4)
 # ============================================================
 stage04/Thorsson_mmc2.xlsx
+stage04/results/thorsson_c1c6_labels.csv
 # ============================================================
 # R / renv
 # ============================================================
