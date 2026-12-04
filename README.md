@@ -101,7 +101,7 @@ and T-cell-inflamed signatures predictive of immunotherapy response.
 
 ## Note on the Stage 4 paper choice
 
-The roadmap originally suggested reproducing TCGA (2012) or PAM50 (2009). I
+My original roadmap suggested reproducing TCGA (2012) or PAM50 (2009). I
 instead selected **Thorsson et al. 2018** (*Immunity*), which classifies tumors
 into six immune subtypes (C1–C6) from TCGA data. Candidate alternatives (Bagaev
 et al. 2021; Sammut et al. 2022) were rejected after verification: Bagaev is a
