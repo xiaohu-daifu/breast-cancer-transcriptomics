@@ -51,16 +51,39 @@ use the published determinants directly and do **not** re-derive the ssGSEA step
 
 1. **Verify**: re-cluster the 5 determinants into 6 clusters; concordance
    (adjusted Rand index) vs the published C1–C6 labels.
-2. **Characterize**:C1–C6 in BRCA: distribution, PAM50 × C1–C6 cross-tab,
+2. **Characterize**: C1–C6 in BRCA: distribution, PAM50 × C1–C6 cross-tab,
    Kaplan-Meier survival, CIBERSORT fractions, TMB/aneuploidy.
 3. **Transfer**: nearest-centroid model (TCGA expression → C1–C6), applied to
    METABRIC.
 4. **Validate**: survival + PAM50 mapping + distribution comparison in METABRIC.
 
+## Verification result (Step 1)
+
+I attempted to re-derive C1–C6 by re-clustering the five determinants:
+
+| Setting | ARI vs published C1–C6 |
+|---|---|
+| BRCA-only, 5 determinants, Ward | 0.16 |
+| Full pan-cancer (9,126), Ward / K-means | 0.26 / 0.29 |
+| Full pan-cancer, +leukocyte/aneuploidy/neoantigen | 0.17 / 0.21 |
+
+The determinants **do** encode the subtypes — a supervised logistic regression
+recovers C1–C6 at **87% accuracy**, and the per-subtype determinant means match
+the subtype names (C2 IFN-γ high, C4 lymphocyte depleted, C5 quiet, C6 TGF-β
+high). But the subtypes are **not compact clusters** in determinant space, so
+unsupervised clustering (Ward/K-means) cannot recover the assignment.
+
+**Interpretation:** the C1–C6 derivation likely used the ~160 signatures (or a
+non-trivial clustering step) rather than a simple clustering of the five
+determinants. This justifies using the published labels directly and is a
+documented reproducibility observation.
+
 ## Scripts
 
 ```text
-01_download_data.py   # cBioPortal clinical + expression (done)
+01_download_data.py      # cBioPortal clinical + expression
+02_extract_labels.py     # mmc2.xlsx -> C1-C6 labels + determinants CSVs
+03_verify_clustering.py  # re-cluster determinants -> ARI vs published labels
 ```
 
 ## Reproducibility
@@ -68,9 +91,9 @@ use the published determinants directly and do **not** re-derive the ssGSEA step
 ```text
 python stage04/01_download_data.py tcga_brca
 python stage04/01_download_data.py metabric
+python stage04/02_extract_labels.py
+python stage04/03_verify_clustering.py
 ```
-
-(Label extraction, re-clustering, and transfer scripts are added in the next phases.)
 
 ## Next steps
 
