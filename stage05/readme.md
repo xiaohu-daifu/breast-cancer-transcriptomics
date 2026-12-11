@@ -70,13 +70,11 @@ p = 3.9e-19) and in every pairwise C2 comparison (all p < 1.4e-3).
 
 The full neoantigen pipeline (mutation -> peptide -> MHC binding via MHCflurry)
 was not completed: MHCflurry could not be installed (heavy tensorflow dependency
-at the time). This is an optional skill-add, not required for the finding, which
+at the time). This is an optional skill-add, not really required for the finding, which
 is already established from the published neoantigen values (primary analysis)
 and the de-novo TMB.
 
 ## Next steps
 
-- Write `01_neoantigen.py`: load C1-C6 + neoantigen/TMB, run the statistical
-  tests, produce the box-plot figure.
-- Then Stage 6: the immunotherapy biomarker (does C2 have the full immune-hot +
-  neoantigen profile predictive of immunotherapy response?).
+- Stage 6 completes the arc; see `stage06/`.
+- The project culminates in `manuscript/main-text.md`.

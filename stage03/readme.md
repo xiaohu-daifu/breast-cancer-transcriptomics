@@ -134,8 +134,8 @@ Step 2 requires network access to the Enrichr API.
 
 ## Next Stage
 
-### Stage 4: Characterize & transfer the TCGA immune subtypes (C1-C6)
+### Stage 4: Characterize the TCGA immune subtypes (C1-C6)
 
 Characterize Thorsson et al. 2018's C1-C6 immune subtypes in breast cancer and
-build a transferable model for cross-cohort validation, the foundation for the
-project's immunotherapy-biomarker preprint.
+document their transferability, the foundation for the project's
+immunotherapy-biomarker preprint.

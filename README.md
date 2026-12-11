@@ -24,7 +24,7 @@ microenvironment. I characterize it in breast cancer, **bridge it to molecular
 subtypes (PAM50 ↔ C1–C6)**, and document that it does **not transfer cleanly
 to an independent cohort** (a transferability limitation).
 
-**Act 3 · The clinical payoff** 
+**Act 3 · The clinical payoff** *(complete)*
 
 The immune subtypes, especially the immune-hot **C2 (IFN-γ dominant)**, mark
 tumors enriched for **neoantigen burden, TMB, and T-cell-inflamed signatures**,
@@ -56,9 +56,11 @@ Breast cancer transcriptomic datasets
 
 - **Stages 1–3 complete**: data QC, differential expression, pathway enrichment
   on GSE45827 (`stage01/`, `stage02/`, `stage03/`).
-- **Stage 4 complete**: characterized the C1–C6 immune subtypes in breast cancer
-  and documented transferability limitation (`stage04/`).
-- **Stage 5 next**: neoantigen burden → correlate with C1–C6.
+- **Stage 4 complete**: characterized the C1–C6 immune subtypes and documented
+  the transferability limitation (`stage04/`).
+- **Stages 5–6 complete**: neoantigen/TMB correlation and the immunotherapy
+  biomarker (`stage05/`, `stage06/`).
+- **Manuscript drafted**: `manuscript/main-text.md`.
 
 ## Preprint goal
 

@@ -93,7 +93,7 @@ which reproduced the TCGA-BRCA subtype distribution faithfully.
 | Logistic regression (top-N genes) | 500-2,000 genes | unstable (C1 0.4% to 93% across N); overfits 1,079 samples |
 | CIBERSORT fractions | 22 cell types | 57.7% supervised recovery (vs 88.6% for determinants) |
 
-### Why the transfer fails
+### Why the transfer failed
 
 C1–C6 is defined by the five determinants (Wound Healing, Macrophage Regulation,
 Lymphocyte Infiltration, IFN-γ Response, TGF-β Response), which are themselves
@@ -128,5 +128,5 @@ python stage04/06_transfer_metabric.py
 ```
 
 ## Next steps
-- **Stage 5**: neoantigen burden → correlate with C1–C6 (does C2 have high neoantigen?).
-- **Stage 6**: immunotherapy biomarker (C2 = immune-hot + high neoantigen → immunotherapy-responsive).
+- Stages 5 and 6 complete the arc (see `stage05/`, `stage06/`).
+- The project culminates in `manuscript/main-text.md`.
