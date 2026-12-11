@@ -17,12 +17,12 @@ Breast cancer molecular subtypes (Luminal A/B, HER2, Basal) have distinct
 transcriptional programs, established via differential expression and pathway
 enrichment on GSE45827 (Stages 1–3).
 
-**Act 2 · The immune landscape** *(in progress)*
+**Act 2 · The immune landscape** *(complete)*
 
 An orthogonal system, Thorsson's **C1–C6 immune subtypes**, captures the tumor
 microenvironment. I characterize it in breast cancer, **bridge it to molecular
-subtypes (PAM50 ↔ C1–C6)**, and **transfer it across cohorts and platforms
-(TCGA → METABRIC)**.
+subtypes (PAM50 ↔ C1–C6)**, and document that it does **not transfer cleanly
+to an independent cohort** (a transferability limitation).
 
 **Act 3 · The clinical payoff** 
 
@@ -41,30 +41,14 @@ Breast cancer transcriptomic datasets
                 │
                 ▼
             _Stage 4_
-  Reproduce + characterize C1–C6 (partial reproduction)
+  Characterize C1–C6  (6 phases)
                 │
                 ▼
             _Stage 5_
-  Bridge: PAM50 ↔ C1–C6 mapping
+  Neoantigen burden → correlate with C1–C6
                 │
                 ▼
             _Stage 6_
-  Transfer: C1–C6 → METABRIC (nearest-centroid)
-                │
-                ▼
-            _Stage 7_
-  Robustness: cross-platform / batch
-                │
-                ▼
-            _Stage 8_
-  Interpretability: gene drivers (SHAP)
-                │
-                ▼
-            _Stage 9_
-  Neoantigen burden + TMB
-                │
-                ▼
-            _Stage 10_
   Immunotherapy biomarker        (the headline)
 ```
 
@@ -72,26 +56,30 @@ Breast cancer transcriptomic datasets
 
 - **Stages 1–3 complete**: data QC, differential expression, pathway enrichment
   on GSE45827 (`stage01/`, `stage02/`, `stage03/`).
-- **Stage 4 in progress**: partial reproduction of Thorsson et al. 2018 (C1–C6
-  immune subtypes) using the published determinants + labels; TCGA-BRCA and
-  METABRIC expression + clinical are downloaded (`stage04/`).
+- **Stage 4 complete**: characterized the C1–C6 immune subtypes in breast cancer
+  and documented transferability limitation (`stage04/`).
+- **Stage 5 next**: neoantigen burden → correlate with C1–C6.
 
 ## Preprint goal
 
 The project culminates in a preprint:
 
-> **"Characterization and cross-cohort transfer of the TCGA immune subtypes
-> (C1–C6) in breast cancer, as an immunotherapy biomarker."**
+> **"Characterization of the TCGA immune subtypes (C1–C6) in breast cancer as an
+> immunotherapy biomarker, with a documented transferability limitation."**
 
-The intended contribution: C1–C6 subtypes validated across cohorts and platforms
-identify a subset of **immune-hot** breast tumors with neoantigen burden, TMB,
-and T-cell-inflamed signatures predictive of immunotherapy response.
+The intended contribution: characterize C1–C6 in breast cancer, identify the
+**immune-hot** C2 subtype (high neoantigen burden, TMB, and T-cell-inflamed
+signatures predictive of immunotherapy response), and document that the
+classification does not transfer across cohorts via standard methods.
 
 ## Scoping
 
 - **Partial reproduction**: I use Thorsson's published determinant scores and
   subtype labels; I did not re-derive the single-sample gene-set scores (ssGSEA)
   from raw expression.
+- **Transferability limitation**: C1–C6 does not transfer to METABRIC via raw
+  expression or CIBERSORT fractions (only via the signature-derived determinants,
+  which are not openly available). This is documented, not hidden.
 - **Inferred, not trial-predicted**: immunotherapy sensitivity is inferred from
   known response biomarkers (neoantigen, TMB, T-cell-inflamed GEP, PD-L1) rather
   than a direct trial-response prediction (breast-cancer immunotherapy trial
