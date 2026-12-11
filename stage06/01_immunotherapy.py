@@ -1,0 +1,152 @@
+"""
+Stage 6: Immunotherapy biomarker.
+
+Scores the known immunotherapy-response signatures (T-cell-inflamed GEP,
+IFN-gamma, PD-L1) from the TCGA-BRCA expression and tests whether the
+immune-hot C2 subtype is also the immunotherapy-responsive subtype.
+"""
+
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import seaborn as sns
+from scipy.stats import kruskal, mannwhitneyu
+
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+EXPRESSION_PATH = PROJECT_ROOT / "data" / "tcga_brca" / "expression.csv.gz"
+LABELS_PATH = (
+    PROJECT_ROOT / "stage04" / "results" / "thorsson_c1c6_labels_brca.csv"
+)
+FIGURES_DIR = PROJECT_ROOT / "stage06" / "figures"
+RESULTS_DIR = PROJECT_ROOT / "stage06" / "results"
+
+SUBTYPES = ["C1", "C2", "C3", "C4", "C5", "C6"]
+SUBTYPE_COLORS = {
+    "C1": "#1f77b4", "C2": "#ff7f0e", "C3": "#2ca02c",
+    "C4": "#d62728", "C5": "#9467bd", "C6": "#8c564b",
+}
+
+# Gene symbol -> Entrez ID.
+GENE_ENTREZ = {
+    "CCL5": 6352, "CD27": 939, "CD274": 29126, "CD276": 80381,
+    "CD8A": 925, "CMKLR1": 1240, "CXCL9": 4283, "CXCL10": 3627,
+    "CXCR6": 10663, "HLA-DQA1": 3117, "HLA-DRB1": 3123, "HLA-DRA": 3122,
+    "HLA-E": 3133, "IDO1": 3620, "IFNG": 3458, "LAG3": 3902,
+    "NKG7": 4818, "PDCD1LG2": 80380, "PSMB10": 5699, "STAT1": 6772,
+    "TIGIT": 201633,
+}
+
+GEP_GENES = [
+    "CCL5", "CD27", "CD274", "CD276", "CD8A", "CMKLR1", "CXCL9", "CXCR6",
+    "HLA-DQA1", "HLA-DRB1", "HLA-E", "IDO1", "LAG3", "NKG7", "PDCD1LG2",
+    "PSMB10", "STAT1", "TIGIT",
+]
+IFNG_GENES = ["IDO1", "CXCL10", "CXCL9", "HLA-DRA", "STAT1", "IFNG"]
+
+
+def save(name):
+    plt.tight_layout()
+    plt.savefig(FIGURES_DIR / name, dpi=300, bbox_inches="tight")
+    plt.close()
+
+
+# ---------------------------------------------------------------------------
+# 1. Load expression + labels
+# ---------------------------------------------------------------------------
+
+expr = pd.read_csv(EXPRESSION_PATH, index_col=0)
+expr = np.log2(expr + 1)
+expr.columns = [c[:12] for c in expr.columns]  # sample -> patient
+
+labels = pd.read_csv(LABELS_PATH)
+labels = labels[["TCGA Participant Barcode", "Immune Subtype"]].rename(
+    columns={"TCGA Participant Barcode": "patient"}
+)
+
+# ---------------------------------------------------------------------------
+# 2. Verify gene mapping + score signatures
+# ---------------------------------------------------------------------------
+
+def signature_score(genes):
+    """Geometric mean of the genes' expression (log2 space: mean of log2)."""
+    entrez = []
+    missing = []
+    for g in genes:
+        e = GENE_ENTREZ[g]
+        if e in expr.index:
+            entrez.append(e)
+        else:
+            missing.append(g)
+    if missing:
+        print(f"  (missing from expression: {missing})")
+    return expr.loc[entrez].mean(axis=0)
+
+
+print("Signature gene coverage:")
+print("GEP:", end=" ")
+gep = signature_score(GEP_GENES)
+print("IFN-gamma:", end=" ")
+ifng = signature_score(IFNG_GENES)
+pdl1 = expr.loc[GENE_ENTREZ["CD274"]] if GENE_ENTREZ["CD274"] in expr.index else None
+print("PD-L1 (CD274):", "present" if pdl1 is not None else "MISSING")
+
+# ---------------------------------------------------------------------------
+# 3. Merge with C1-C6 labels
+# ---------------------------------------------------------------------------
+
+scores = pd.DataFrame({
+    "patient": expr.columns,
+    "GEP": gep.values,
+    "IFN_gamma": ifng.values,
+    "PDL1": pdl1.values,
+})
+df = scores.merge(labels, on="patient")
+df = df[df["Immune Subtype"].isin(SUBTYPES)]
+print(f"\nSamples with subtype: {len(df)}")
+
+present = sorted(df["Immune Subtype"].unique())
+
+# ---------------------------------------------------------------------------
+# 4. Statistical tests
+# ---------------------------------------------------------------------------
+
+for col, label in [("GEP", "T-cell-inflamed GEP"), ("IFN_gamma", "IFN-gamma"), ("PDL1", "PD-L1")]:
+    groups = [df.loc[df["Immune Subtype"] == s, col].dropna() for s in present]
+    h, p = kruskal(*groups)
+    print(f"\n{label}: Kruskal-Wallis H={h:.1f}, p={p:.2e}")
+    c2 = df[df["Immune Subtype"] == "C2"][col]
+    for s in present:
+        if s == "C2":
+            continue
+        other = df[df["Immune Subtype"] == s][col]
+        _, pw = mannwhitneyu(c2, other, alternative="two-sided")
+        print(f"  C2 ({c2.median():.2f}) vs {s} ({other.median():.2f}): p={pw:.2e}")
+
+# ---------------------------------------------------------------------------
+# 5. Box plots
+# ---------------------------------------------------------------------------
+
+fig, axes = plt.subplots(1, 3, figsize=(16, 4.5))
+for ax, (col, label) in zip(axes, [("GEP", "T-cell-inflamed GEP"), ("IFN_gamma", "IFN-gamma"), ("PDL1", "PD-L1")]):
+    sns.boxplot(
+        data=df, x="Immune Subtype", y=col, order=present,
+        hue="Immune Subtype", palette=[SUBTYPE_COLORS[s] for s in present],
+        legend=False, ax=ax,
+    )
+    ax.set_title(label)
+    ax.set_xlabel("Immune subtype")
+    ax.set_ylabel("log2 expression (mean)")
+
+plt.suptitle("Immunotherapy-response signatures by C1-C6 subtype (TCGA-BRCA)", y=1.02)
+save("immunotherapy_signatures.png")
+
+# ---------------------------------------------------------------------------
+# 6. Save
+# ---------------------------------------------------------------------------
+
+df.to_csv(RESULTS_DIR / "c1c6_immunotherapy_scores.csv", index=False)
+print(f"\nSaved scores to {RESULTS_DIR / 'c1c6_immunotherapy_scores.csv'}")
