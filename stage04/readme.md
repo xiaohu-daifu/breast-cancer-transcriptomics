@@ -12,12 +12,12 @@ scores (ssGSEA) from raw expression.
 
 ## Preprint contribution
 
-> **"Characterization and cross-cohort transfer of the TCGA immune subtypes
-> (C1–C6) in breast cancer, as an immunotherapy biomarker."**
+> **"Characterization of the TCGA immune subtypes (C1–C6) in breast cancer as an
+> immunotherapy biomarker, with a documented transferability limitation."**
 
 - Verify the C1–C6 structure is recoverable from the determinants (re-clustering).
 - Characterize C1–C6 in BRCA: distribution, PAM50 mapping, survival, immune-cell composition.
-- Build a transferable model (nearest-centroid) and validate in METABRIC.
+- Document that C1–C6 does not transfer to METABRIC via standard methods.
 
 ## Paper reference
 
@@ -47,17 +47,18 @@ The ~160 immune-signature gene lists are **not** in the Cell Press supplementary
 from a separate resource, this stage is scoped as a **partial reproduction**: I
 use the published determinants directly and do **not** re-derive the ssGSEA step.
 
-## Method
+## Phases
 
-1. **Verify**: re-cluster the 5 determinants into 6 clusters; concordance
-   (adjusted Rand index) vs the published C1–C6 labels.
-2. **Characterize**: C1–C6 in BRCA: distribution, PAM50 × C1–C6 cross-tab,
-   Kaplan-Meier survival, CIBERSORT fractions, TMB/aneuploidy.
-3. **Transfer**: nearest-centroid model (TCGA expression → C1–C6), applied to
-   METABRIC.
-4. **Validate**: survival + PAM50 mapping + distribution comparison in METABRIC.
+| Phase | Script | Work | Status |
+|---|---|---|---|
+| 1 | `01_download_data.py` | Download TCGA-BRCA + METABRIC | Done |
+| 2 | `02_extract_labels.py` | Extract C1–C6 labels + determinants | Done |
+| 3 | `03_verify_clustering.py` | Re-cluster → ARI (reproducibility finding) | Done |
+| 4 | `04_characterize.py` | Distribution, survival, CIBERSORT, TMB | Done |
+| 5 | `05_bridge_pam50.py` | PAM50 ↔ C1–C6 mapping | Done |
+| 6 | `06_transfer_metabric.py` | Transfer C1–C6 → METABRIC (nearest-centroid + alternatives) | Attempted (limitation found) |
 
-## Verification result (Step 1)
+## Verification result (Phase 3)
 
 I attempted to re-derive C1–C6 by re-clustering the five determinants:
 
@@ -78,13 +79,41 @@ non-trivial clustering step) rather than a simple clustering of the five
 determinants. This justifies using the published labels directly and is a
 documented reproducibility observation.
 
-## Scripts
+## Transfer result (Phase 6)
 
-```text
-01_download_data.py      # cBioPortal clinical + expression
-02_extract_labels.py     # mmc2.xlsx -> C1-C6 labels + determinants CSVs
-03_verify_clustering.py  # re-cluster determinants -> ARI vs published labels
-```
+I attempted to transfer C1–C6 to METABRIC (n = 1,980) via four methods, none of
+which reproduced the TCGA-BRCA subtype distribution faithfully.
+
+### Methods attempted
+
+| Method | Feature space | Result |
+|---|---|---|
+| Nearest-centroid (all genes) | 19,009 genes | C4 over-assigned (36% vs 8.5% expected); C3 near-zero (0.15% vs 17.6%) |
+| Nearest-centroid (top-N variable genes) | 500-10,000 genes | still skewed (C4 29-35%); sensitive to N |
+| Logistic regression (top-N genes) | 500-2,000 genes | unstable (C1 0.4% to 93% across N); overfits 1,079 samples |
+| CIBERSORT fractions | 22 cell types | 57.7% supervised recovery (vs 88.6% for determinants) |
+
+### Why the transfer fails
+
+C1–C6 is defined by the five determinants (Wound Healing, Macrophage Regulation,
+Lymphocyte Infiltration, IFN-γ Response, TGF-β Response), which are themselves
+aggregated from the ~160 immune signatures via ssGSEA. The determinants recover
+C1–C6 at 88.6% supervised accuracy, but:
+
+- **Raw expression** does not encode the subtype signal (the subtypes were
+  derived from signature scores, not gene expression), so nearest-centroid drifts
+  toward the "generic" C4 (lymphocyte-depleted) centroid.
+- **CIBERSORT cell fractions** capture cell composition but not the pathway
+  activity (IFN-γ response, TGF-β response) that distinguishes the subtypes.
+- The **determinants themselves are not available for METABRIC**, because the
+  ~160 signatures are not openly distributed.
+
+### Conclusion
+
+C1–C6 is a signature-derived classification that does not transfer across
+cohorts via raw expression or standard deconvolution. Its transferability is
+tied to the ~160 signatures, which are not openly available. This is a documented
+limitation of the C1–C6 framework, not a failure of this analysis.
 
 ## Reproducibility
 
@@ -93,9 +122,11 @@ python stage04/01_download_data.py tcga_brca
 python stage04/01_download_data.py metabric
 python stage04/02_extract_labels.py
 python stage04/03_verify_clustering.py
+python stage04/04_characterize.py
+python stage04/05_bridge_pam50.py
+python stage04/06_transfer_metabric.py
 ```
 
 ## Next steps
-
-- **Stage 5** bridge: PAM50 ↔ C1–C6 mapping.
-- **Stage 6** transfer: C1–C6 → METABRIC.
+- **Stage 5**: neoantigen burden → correlate with C1–C6 (does C2 have high neoantigen?).
+- **Stage 6**: immunotherapy biomarker (C2 = immune-hot + high neoantigen → immunotherapy-responsive).
