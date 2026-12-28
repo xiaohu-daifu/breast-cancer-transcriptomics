@@ -2,9 +2,9 @@
 
 ## Goal
 
-Characterize Thorsson's C1–C6 immune subtypes in breast cancer and build a
-transferable model for cross-cohort validation, the foundation for the
-project's immunotherapy-bio-marker preprint.
+Characterize Thorsson's C1–C6 immune subtypes in breast cancer and test their
+transferability across cohorts, the foundation for the project's
+immunotherapy-biomarker preprint.
 
 This is a **partial reproduction**: I use Thorsson's published determinant
 scores and subtype labels, rather than re-deriving the single-sample gene-set
@@ -17,7 +17,7 @@ scores (ssGSEA) from raw expression.
 
 - Verify the C1–C6 structure is recoverable from the determinants (re-clustering).
 - Characterize C1–C6 in BRCA: distribution, PAM50 mapping, survival, immune-cell composition.
-- Document that C1–C6 does not transfer to METABRIC via standard methods.
+- Document that C1–C6 does not transfer to METABRIC, confirmed with both ad-hoc methods **and the authors' own classifier** (which reproduces TCGA at 100% but collapses to C4 on METABRIC).
 
 ## Paper reference
 
@@ -57,6 +57,9 @@ use the published determinants directly and do **not** re-derive the ssGSEA step
 | 4 | `04_characterize.py` | Distribution, survival, CIBERSORT, TMB | Done |
 | 5 | `05_bridge_pam50.py` | PAM50 ↔ C1–C6 mapping | Done |
 | 6 | `06_transfer_metabric.py` | Transfer C1–C6 → METABRIC (nearest-centroid + alternatives) | Attempted (limitation found) |
+| 7 | `07_classifier_transfer.R` | Transfer via the official ImmuneSubtypeClassifier | Done (still fails) |
+| 8 | `08_classifier_selfcheck.R` | Self-check the classifier on TCGA-BRCA | Done (100%) |
+| 9 | `09_classifier_validate.py` | Distribution-comparison figure | Done |
 
 ## Verification result (Phase 3)
 
@@ -108,12 +111,58 @@ C1–C6 at 88.6% supervised accuracy, but:
 - The **determinants themselves are not available for METABRIC**, because the
   ~160 signatures are not openly distributed.
 
+### Conclusion (ad-hoc methods)
+
+Nearest-centroid, logistic regression, and CIBERSORT transfer all drift toward
+the "generic" C4 (lymphocyte-depleted) subtype. This suggested the subtypes are
+not recoverable from raw expression alone. I then tested the authors' own
+classifier (below) to confirm whether this is a property of my methods or of the
+framework itself.
+
+## Official-classifier transfer (Phases 7–9)
+
+To rule out that the Phase 6 failure was an artifact of my transfer methods, I
+installed the official `ImmuneSubtypeClassifier` R package (gibbsdavidl, the
+Thorsson-lab tool) and applied it to both cohorts.
+
+### Self-check on TCGA-BRCA (Phase 8)
+
+The classifier reproduces the published labels **exactly** (100% accuracy,
+1,079/1,079 samples; perfect diagonal confusion matrix). This validates both the
+tool and my data pipeline (gene mapping, orientation, and platform handling).
+
+### Transfer to METABRIC (Phase 7)
+
+The classifier does **not** reproduce the TCGA-BRCA distribution on METABRIC
+(n = 1,980):
+
+| Subtype | TCGA-BRCA (ground truth) | METABRIC (official classifier) |
+|---|---|---|
+| C1 | 34.1% | 0.4% |
+| C2 | 36.1% | 37.1% |
+| C3 | 17.6% | 8.6% |
+| C4 | 8.5% | 52.6% |
+| C5 | 0% | 0.05% |
+| C6 | 3.7% | 1.2% |
+
+C4 is over-assigned (52.6% vs 8.5%) and C1 collapses (0.4% vs 34.1%).
+
 ### Conclusion
 
-C1–C6 is a signature-derived classification that does not transfer across
-cohorts via raw expression or standard deconvolution. Its transferability is
-tied to the ~160 signatures, which are not openly available. This is a documented
-limitation of the C1–C6 framework, not a failure of this analysis.
+The official classifier reproduces the subtypes perfectly on the TCGA RNA-seq
+platform but fails to transfer to the METABRIC microarray platform, collapsing
+to C4. This failure is **consistent in direction** with the ad-hoc Phase 6
+methods (which also over-assigned C4). The limitation is therefore a property of
+the C1–C6 framework and its training platform, not of any particular transfer
+method.
+
+Two non-exclusive explanations are plausible. First, the classifier's features
+are pairwise gene-order comparisons (`gene_A > gene_B`) over 101 genes, and
+microarray probe intensities do not preserve RNA-seq gene orderings faithfully
+(probe saturation, background, cross-hybridization), flipping a subset of pairs.
+Second, C1–C6 was defined from the signature-derived determinants, and the
+determinants are not openly available, so no platform-agnostic transfer is
+possible without recomputing them.
 
 ## Reproducibility
 
@@ -125,7 +174,24 @@ python stage04/03_verify_clustering.py
 python stage04/04_characterize.py
 python stage04/05_bridge_pam50.py
 python stage04/06_transfer_metabric.py
+Rscript stage04/07_classifier_transfer.R
+Rscript stage04/08_classifier_selfcheck.R
+python stage04/09_classifier_validate.py
 ```
+
+Phase 7–8 require the R packages `ImmuneSubtypeClassifier`, `robencla`, and
+`xgboost` (< 2.0), plus the trained model file `immune_optimized_99_pairs.rds`
+from the classifier's GitHub repository. Install with:
+
+```r
+install.packages("remotes")
+remotes::install_version("xgboost", version = "1.7.8.1")   # models need xgboost < 2.0
+remotes::install_github("gibbsdavidl/robencla")
+remotes::install_github("gibbsdavidl/ImmuneSubtypeClassifier")
+```
+
+The scripts accept the model path as a command-line argument, e.g.
+`Rscript stage04/07_classifier_transfer.R path/to/immune_optimized_99_pairs.rds`.
 
 ## Next steps
 - Stages 5 and 6 complete the arc (see `stage05/`, `stage06/`).

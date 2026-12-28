@@ -21,8 +21,9 @@ enrichment on GSE45827 (Stages 1–3).
 
 An orthogonal system, Thorsson's **C1–C6 immune subtypes**, captures the tumor
 microenvironment. I characterize it in breast cancer, **bridge it to molecular
-subtypes (PAM50 ↔ C1–C6)**, and document that it does **not transfer cleanly
-to an independent cohort** (a transferability limitation).
+subtypes (PAM50 ↔ C1–C6)**, and document that it does **not transfer to an
+independent cohort** (a transferability limitation, confirmed even with the
+authors' own classifier).
 
 **Act 3 · The clinical payoff** *(complete)*
 
@@ -72,7 +73,8 @@ The project culminates in a preprint:
 The intended contribution: characterize C1–C6 in breast cancer, identify the
 **immune-hot** C2 subtype (high neoantigen burden, TMB, and T-cell-inflamed
 signatures predictive of immunotherapy response), and document that the
-classification does not transfer across cohorts via standard methods.
+classification does not transfer across cohorts, even with the authors' own
+classifier.
 
 ## Scoping
 
@@ -80,8 +82,10 @@ classification does not transfer across cohorts via standard methods.
   subtype labels; I did not re-derive the single-sample gene-set scores (ssGSEA)
   from raw expression.
 - **Transferability limitation**: C1–C6 does not transfer to METABRIC via raw
-  expression or CIBERSORT fractions (only via the signature-derived determinants,
-  which are not openly available).
+  expression, CIBERSORT fractions, or the authors' own classifier (which
+  reproduces TCGA at 100% accuracy but collapses to C4 on the microarray
+  platform). Transfer requires the signature-derived determinants, which are not
+  openly available.
 - **Inferred, not trial-predicted**: immunotherapy sensitivity is inferred from
   known response biomarkers (neoantigen, TMB, T-cell-inflamed GEP, PD-L1) rather
   than a direct trial-response prediction (breast-cancer immunotherapy trial
