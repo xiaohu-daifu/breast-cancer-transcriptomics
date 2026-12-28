@@ -49,7 +49,7 @@ Breast cancer transcriptomic datasets
                 │
                 ▼
             _Stage 6_
-  Immunotherapy biomarker        (the headline)
+  Immunotherapy biomarker       
 ```
 
 ## Current status
@@ -58,8 +58,8 @@ Breast cancer transcriptomic datasets
   on GSE45827 (`stage01/`, `stage02/`, `stage03/`).
 - **Stage 4 complete**: characterized the C1–C6 immune subtypes and documented
   the transferability limitation (`stage04/`).
-- **Stages 5–6 complete**: neoantigen/TMB correlation and the immunotherapy
-  biomarker (`stage05/`, `stage06/`).
+- **Stages 5–6 complete**: neoantigen/TMB correlation and immunotherapy
+  biomarkers (`stage05/`, `stage06/`).
 - **Manuscript drafted**: `manuscript/main-text.md`.
 
 ## Preprint goal
@@ -81,13 +81,12 @@ classification does not transfer across cohorts via standard methods.
   from raw expression.
 - **Transferability limitation**: C1–C6 does not transfer to METABRIC via raw
   expression or CIBERSORT fractions (only via the signature-derived determinants,
-  which are not openly available). This is documented, not hidden.
+  which are not openly available).
 - **Inferred, not trial-predicted**: immunotherapy sensitivity is inferred from
   known response biomarkers (neoantigen, TMB, T-cell-inflamed GEP, PD-L1) rather
   than a direct trial-response prediction (breast-cancer immunotherapy trial
   transcriptomics is largely controlled-access).
-- **The bridge is the glue**: the PAM50 ↔ C1–C6 mapping is what makes Stages 1–3
-  and Stage 4+ read as one project, not two.
+
 
 ## Note on the Stage 4 paper choice
 

@@ -62,6 +62,7 @@ stage02/results/DE_LuminalB_vs_LuminalA_annotated.csv
 
 stage03/results/gene_lists.json
 stage03/results/ora/ora_all_terms.csv
+stage03/results/ora_custom_background.csv
 
 
 # ============================================================
@@ -70,6 +71,13 @@ stage03/results/ora/ora_all_terms.csv
 stage04/Thorsson_mmc2.xlsx
 stage04/results/thorsson_c1c6_labels.csv
 stage04/results/metabric_c1c6_assignment.csv
+
+# ============================================================
+# Work-in-progress manuscript (temporarily ignored)
+# ============================================================
+
+manuscript/
+
 # ============================================================
 # R / renv
 # ============================================================

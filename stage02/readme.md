@@ -134,8 +134,6 @@ Three additional pairwise comparisons were performed to characterize the broader
 * HER2 vs Luminal A
 * HER2 vs Luminal B
 
-Here, "Basal" refers to the molecular subtype defined in the source dataset. It should not be treated as synonymous with clinically confirmed triple-negative breast cancer (TNBC) in the absence of corresponding clinical receptor-status information.
-
 ## 2. Dataset
 <<<<<<< HEAD
 >>>>>>> main

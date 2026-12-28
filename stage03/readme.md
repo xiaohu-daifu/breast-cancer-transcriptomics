@@ -115,7 +115,7 @@ These pathway differences explain why the subtypes have distinct clinical behavi
 
 1. **Batch confounding.** As documented in Stages 1–2, the processing batch is confounded with the Basal/HER2 vs Luminal split. The Basal vs Luminal A and HER2 vs Luminal A signatures are therefore **partially confounded with a technical variable**. The batch-clean contrasts (Basal vs HER2, Luminal A vs Luminal B) provide the cleanest subtype-specific signal and should be emphasized in downstream interpretation.
 
-2. **Enrichr background.** `enrichr()` uses Enrichr's fixed gene universe rather than my custom 14,056-gene background, which can introduce mild bias; this is a known limitation of the tool.
+2. **Enrichr background.** The primary ORA used `enrichr()`, which uses Enrichr's fixed gene universe rather than the custom 14,056-gene background. A re-run with the custom background (`05_custom_background.py`) produced the same top pathways with only slightly less extreme p-values, confirming the findings are robust to the background choice.
 
 3. **Probe-to-gene collapse.** Multi-mapping probes were resolved by taking the maximum |log2FC| per gene, and `;`-separated multi-gene probes were expanded to all listed genes. This is a standard but imperfect resolution.
 
@@ -128,9 +128,10 @@ python stage03/01_prepare_gene_lists.py   # build gene lists + background
 python stage03/02_enrichment.py           # ORA (enrichr) + GSEA (prerank)
 python stage03/03_visualize.py            # dot plots
 python stage03/04_top_pathways.py         # committed top-pathways summary
+python stage03/05_custom_background.py    # ORA with the custom background
 ```
 
-Step 2 requires network access to the Enrichr API.
+Steps 2 and 5 require network access to the Enrichr API.
 
 ## Next Stage
 

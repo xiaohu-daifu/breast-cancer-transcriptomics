@@ -61,11 +61,9 @@ Extracted GEO sample accession numbers, molecular subtype annotations, and two t
 The molecular subtypes used for the analysis cohort are:
 
 - Basal
-- HER2
+- HER2 (denoted as Her2 in original source data)
 - Luminal A
 - Luminal B
-
-The `HER2` label was normalised from the source value `Her2` to the conventional uppercase form.
 
 The metadata extraction and cohort filtering are implemented in:
 
