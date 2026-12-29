@@ -74,6 +74,9 @@ at the time). This is an optional skill-add, not really required for the finding
 is already established from the published neoantigen values (primary analysis)
 and the de-novo TMB.
 
+Note: MHCflurry has since (v2.2.0+) moved from a TensorFlow/Keras backend to
+PyTorch, so the de-novo neoantigen step is now more feasible to install and run.
+
 ## Next steps
 
 - Stage 6 completes the arc; see `stage06/`.
