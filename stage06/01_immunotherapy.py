@@ -54,6 +54,21 @@ def save(name):
     plt.close()
 
 
+def cliffs_delta(x, y):
+    """Cliff's delta effect size (range -1 to 1; 0 = no effect)."""
+    x = np.asarray(x, dtype=float)
+    y = np.asarray(y, dtype=float)
+    n, m = len(x), len(y)
+    gt = (x[:, None] > y[None, :]).sum()
+    lt = (x[:, None] < y[None, :]).sum()
+    return (gt - lt) / (n * m)
+
+
+def epsilon_squared(H, n):
+    """Epsilon-squared effect size for a Kruskal-Wallis H statistic."""
+    return H / (n - 1)
+
+
 # ---------------------------------------------------------------------------
 # 1. Load expression + labels
 # ---------------------------------------------------------------------------
@@ -63,9 +78,13 @@ expr = np.log2(expr + 1)
 expr.columns = [c[:12] for c in expr.columns]  # sample -> patient
 
 labels = pd.read_csv(LABELS_PATH)
-labels = labels[["TCGA Participant Barcode", "Immune Subtype"]].rename(
-    columns={"TCGA Participant Barcode": "patient"}
+labels = labels[['TCGA Participant Barcode', 'Immune Subtype', 'TCGA Subtype']].rename(
+    columns={'TCGA Participant Barcode': 'patient'}
 )
+# Primary tumors only (exclude normal-adjacent tissue).
+labels = labels[labels['TCGA Subtype'].isin(
+    ['BRCA.LumA', 'BRCA.LumB', 'BRCA.Basal', 'BRCA.Her2']
+)]
 
 # ---------------------------------------------------------------------------
 # 2. Verify gene mapping + score signatures
@@ -117,14 +136,16 @@ present = sorted(df["Immune Subtype"].unique())
 for col, label in [("GEP", "T-cell-inflamed GEP"), ("IFN_gamma", "IFN-gamma"), ("PDL1", "PD-L1")]:
     groups = [df.loc[df["Immune Subtype"] == s, col].dropna() for s in present]
     h, p = kruskal(*groups)
-    print(f"\n{label}: Kruskal-Wallis H={h:.1f}, p={p:.2e}")
+    n = sum(len(g) for g in groups)
+    print(f"\n{label}: Kruskal-Wallis H={h:.1f}, p={p:.2e}, epsilon^2={epsilon_squared(h, n):.3f}")
     c2 = df[df["Immune Subtype"] == "C2"][col]
     for s in present:
         if s == "C2":
             continue
         other = df[df["Immune Subtype"] == s][col]
         _, pw = mannwhitneyu(c2, other, alternative="two-sided")
-        print(f"  C2 ({c2.median():.2f}) vs {s} ({other.median():.2f}): p={pw:.2e}")
+        d = cliffs_delta(c2.to_numpy(), other.to_numpy())
+        print(f"  C2 ({c2.median():.2f}) vs {s} ({other.median():.2f}): p={pw:.2e}; Cliff's delta={d:+.2f}")
 
 # ---------------------------------------------------------------------------
 # 5. Box plots

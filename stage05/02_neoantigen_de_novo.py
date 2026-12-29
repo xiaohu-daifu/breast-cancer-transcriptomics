@@ -56,9 +56,13 @@ tmb = tmb.rename("TMB_de_novo").reset_index()
 tmb["patient"] = tmb["sampleId"].str[:12]
 
 labels = pd.read_csv(LABELS_PATH)
-labels = labels[["TCGA Participant Barcode", "Immune Subtype"]].rename(
-    columns={"TCGA Participant Barcode": "patient"}
+labels = labels[['TCGA Participant Barcode', 'Immune Subtype', 'TCGA Subtype']].rename(
+    columns={'TCGA Participant Barcode': 'patient'}
 )
+# Primary tumors only (exclude normal-adjacent tissue).
+labels = labels[labels['TCGA Subtype'].isin(
+    ['BRCA.LumA', 'BRCA.LumB', 'BRCA.Basal', 'BRCA.Her2']
+)]
 
 merged = tmb.merge(labels, on="patient")
 merged = merged[merged["Immune Subtype"].isin(SUBTYPES)]

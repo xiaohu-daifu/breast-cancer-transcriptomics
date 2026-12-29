@@ -60,6 +60,8 @@ use the published determinants directly and do **not** re-derive the ssGSEA step
 | 7 | `07_classifier_transfer.R` | Transfer via the official ImmuneSubtypeClassifier | Done (still fails) |
 | 8 | `08_classifier_selfcheck.R` | Self-check the classifier on TCGA-BRCA | Done (100%) |
 | 9 | `09_classifier_validate.py` | Distribution-comparison figure | Done |
+| 10 | `10_logistic_recovery.py` | Supervised recovery from determinants (CV) | Done (88%) |
+| 11 | `11_cox_survival.py` | Cox proportional-hazards survival | Done (n.s.) |
 
 ## Verification result (Phase 3)
 
@@ -72,7 +74,8 @@ I attempted to re-derive C1–C6 by re-clustering the five determinants:
 | Full pan-cancer, +leukocyte/aneuploidy/neoantigen | 0.17 / 0.21 |
 
 The determinants **do** encode the subtypes — a supervised logistic regression
-recovers C1–C6 at **87% accuracy**, and the per-subtype determinant means match
+recovers C1–C6 at **88% cross-validated accuracy** (C1–C4 recovered well; C6
+hardest at 35%), and the per-subtype determinant means match
 the subtype names (C2 IFN-γ high, C4 lymphocyte depleted, C5 quiet, C6 TGF-β
 high). But the subtypes are **not compact clusters** in determinant space, so
 unsupervised clustering (Ward/K-means) cannot recover the assignment.

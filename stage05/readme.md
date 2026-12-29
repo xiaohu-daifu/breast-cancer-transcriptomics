@@ -44,27 +44,40 @@ hand. The de-novo neoantigen prediction (from the MAF) is an optional extension.
 
 ## Results
 
-The primary analysis (using the published neoantigen / TMB / aneuploidy values)
-found that the immune-hot **C2** subtype is also the most genomically burdened:
+> **Tumor-only analysis (n = 944 primary tumors).** The original analysis ran on
+> all 1,083 C1-C6 samples, which included 138 normal-adjacent tissue samples
+> (BRCA.Normal). Those have ~0 mutations/aneuploidy and different immune
+> composition, so this stage (and Stage 6) were re-run on primary tumors only.
+
+The primary analysis (using the published neoantigen / TMB / aneuploidy values,
+tumor-only) found that the immune-hot **C2** subtype is also the most
+genomically burdened:
 
 | Metric | Kruskal-Wallis p | C2 median | vs C3 | vs C4 | vs C6 | vs C1 |
 |---|---:|---:|---:|---:|---:|---:|
-| Neoantigen burden | 1.2e-05 | 44.0 | 8.3e-07 | 2.7e-02 | 4.3e-02 | 7.5e-02 (n.s.) |
-| TMB (nonsilent) | 1.1e-20 | 1.2 | 2.2e-20 | 2.4e-06 | 1.7e-03 | 1.6e-03 |
-| Aneuploidy | 2.2e-13 | 12.0 | 8.5e-15 | 3.1e-02 | 1.5e-03 | 1.8e-02 |
+| Neoantigen burden | 7.9e-06 | 43.0 | 4.0e-07 | 1.1e-01 (n.s.) | 5.3e-02 (n.s.) | 2.3e-01 (n.s.) |
+| TMB (nonsilent) | 1.4e-18 | 1.2 | 4.1e-18 | 7.4e-07 | 2.6e-03 | 3.8e-03 |
+| Aneuploidy | 1.8e-13 | 12.0 | 2.5e-14 | 7.2e-03 | 2.3e-03 | 4.7e-02 |
 
-C2 is significantly higher in TMB and aneuploidy versus every subtype, and higher
-in neoantigen burden versus C3/C4/C6. The one caveat: C2 versus C1 neoantigen
-burden is not significant (p = 0.075), so C1 (wound healing) is also relatively
-neoantigen-burdened. This nuance is carried forward to Stage 6.
+C2 is significantly higher in TMB and aneuploidy versus every subtype. The
+neoantigen finding is **weaker on tumor-only data**: C2 is significantly higher
+than C3 (p = 4.0e-07), but not significantly different from C1 (p = 0.23), C4
+(p = 0.11), or C6 (p = 0.053). The earlier "C2 vs C4/C6 significant" result was
+inflated by the 138 normal-tissue samples (which have ~0 neoantigens and were
+over-represented in C2). This nuance is carried forward to Stage 6.
+
+Effect sizes quantify this hierarchy: Kruskal-Wallis epsilon-squared is 0.097
+(TMB), 0.072 (aneuploidy), and only 0.038 (neoantigen); Cliff's delta for C2 vs
+C3 is +0.48 (TMB), +0.43 (aneuploidy), and +0.33 (neoantigen). The neoantigen
+effect is the smallest of the three.
 
 ## De-novo TMB (done)
 
 I computed TMB de novo from the TCGA-BRCA mutation MAF (84,226 nonsilent
-mutations across 1,005 samples), independent of the published values. This
-validates the primary finding: **C2 has the highest TMB** (median 1.70 vs
+mutations), independent of the published values. This validates the primary
+finding on tumor-only data: **C2 has the highest TMB** (median 1.67 vs
 0.90-1.43 for other subtypes), significant across subtypes (Kruskal-Wallis
-p = 3.9e-19) and in every pairwise C2 comparison (all p < 1.4e-3).
+p = 9.4e-17) and in every pairwise C2 comparison (all p < 3.4e-3).
 
 ## De-novo neoantigen prediction (blocked, optional)
 

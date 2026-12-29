@@ -6,14 +6,14 @@ Test whether the immune-hot C2 subtype is also the immunotherapy-responsive
 subtype, by combining three lines of evidence:
 
 1. Immune-hot (Stage 4): C2 is enriched for CD8 T cells and lymphocytes.
-2. Genomic burden (Stage 5): C2 has the highest TMB and neoantigen burden.
+2. Genomic burden (Stage 5): C2 has the highest TMB and aneuploidy.
 3. Immunotherapy-response signatures (this stage): C2 should score highest on the
    known response biomarkers (T-cell-inflamed GEP, IFN-gamma, PD-L1).
 
 ## Why this matters
 
 Checkpoint-blockade response is associated with three features: immune
-infiltration (T-cell-inflamed), high TMB/neoantigen, and expression of the
+infiltration (T-cell-inflamed), high TMB, and expression of the
 T-cell-inflamed gene expression profile (GEP) plus PD-L1. If C2 carries all of
 them, it is the subtype most likely to benefit from immunotherapy.
 
@@ -42,18 +42,26 @@ them, it is the subtype most likely to benefit from immunotherapy.
 
 ## Results
 
+> **Tumor-only analysis (n = 940 primary tumors).** The scores were recomputed
+> after excluding 138 normal-adjacent tissue samples, for consistency with the
+> corrected Stage 5.
+
 C2 carries all three immunotherapy-response signatures:
 
 | Signature | Kruskal-Wallis p | C2 median | vs C1 | vs C3 | vs C4 | vs C6 |
 |---|---:|---:|---:|---:|---:|---:|
-| T-cell-inflamed GEP | 5.6e-75 | 9.11 | 6.1e-49 | 1.5e-22 | 1.7e-40 | 1.4e-02 |
-| IFN-gamma | 2.4e-81 | 9.91 | 2.0e-58 | 5.5e-35 | 2.6e-38 | 7.9e-05 |
-| PD-L1 (CD274) | 1.8e-49 | 5.12 | 5.0e-42 | 4.4e-15 | 1.6e-20 | 8.9e-02 (n.s.) |
+| T-cell-inflamed GEP | 3.0e-65 | 9.04 | 1.1e-42 | 1.3e-19 | 2.2e-35 | 4.6e-02 |
+| IFN-gamma | 6.6e-72 | 9.88 | 1.1e-51 | 3.7e-31 | 3.6e-33 | 7.3e-04 |
+| PD-L1 (CD274) | 2.4e-44 | 5.10 | 5.2e-38 | 2.3e-13 | 5.2e-19 | 4.2e-02 |
 
-Combined with Stages 4-5 (immune-hot + high TMB/neoantigen), C2 carries all
-three features predictive of immunotherapy response. The one caveat: C2 vs C6
-PD-L1 is not significant, so C6 is also partly immune-active (via a
-TGF-beta-suppressed program).
+Combined with Stages 4-5 (immune-hot + high TMB/aneuploidy), C2 carries all
+three features predictive of immunotherapy response. The PD-L1 signal is the
+weakest of the three (the C2 vs C6 difference is marginal, p = 0.042), so C6 is
+also partly immune-active via a TGF-beta-suppressed program.
+
+Effect sizes are large throughout: Kruskal-Wallis epsilon-squared is 0.33 (GEP),
+0.36 (IFN-gamma), and 0.22 (PD-L1), with Cliff's delta up to +0.90 (GEP, C2 vs
+C4) and +0.87 (IFN-gamma, C2 vs C4).
 
 ## Next steps
 

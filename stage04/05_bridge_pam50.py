@@ -24,9 +24,8 @@ PAM50_MAP = {
     "BRCA.Her2": "HER2",
     "BRCA.LumA": "Luminal A",
     "BRCA.LumB": "Luminal B",
-    "BRCA.Normal": "Normal",
 }
-PAM50_ORDER = ["Basal", "HER2", "Luminal A", "Luminal B", "Normal"]
+PAM50_ORDER = ["Basal", "HER2", "Luminal A", "Luminal B"]
 SUBTYPE_ORDER = ["C1", "C2", "C3", "C4", "C6"]
 SUBTYPE_COLORS = {
     "C1": "#1f77b4",

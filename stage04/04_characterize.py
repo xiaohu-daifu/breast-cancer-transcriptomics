@@ -50,6 +50,11 @@ def save(name):
 
 
 df = pd.read_csv(RESULTS_DIR / "thorsson_c1c6_labels_brca.csv")
+# Primary tumors only: exclude normal-adjacent tissue (BRCA.Normal), which has
+# no meaningful cancer survival outcome and ~0 mutations / aneuploidy.
+df = df[df["TCGA Subtype"].isin(
+    ["BRCA.LumA", "BRCA.LumB", "BRCA.Basal", "BRCA.Her2"]
+)]
 valid = df[df["Immune Subtype"].isin(SUBTYPE_ORDER)].copy()
 
 # ---------------------------------------------------------------------------

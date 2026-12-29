@@ -30,6 +30,23 @@ Differential expression was extensive across all subtype comparisons. The strong
 
 The full per-contrast results are stored in `results/DE_*_annotated.csv` (gitignored, regenerable via `01_de_analysis.R` and `02_annotate_probes.R`). A compact, committed summary of the top 50 genes per contrast is available in `results/top_DEGs_per_contrast.csv`.
 
+## Batch-adjusted check (within-batch contrasts)
+
+The two batch-clean contrasts (Basal vs HER2, Luminal A vs Luminal B) were re-fit
+with processing `batch` as a limma covariate (`~ 0 + subtype + batch`) to test
+whether their signal is a batch artifact:
+
+| Contrast | Unadjusted DEGs | Batch-adjusted DEGs |
+|---|---:|---:|
+| Basal vs HER2 | 2,430 | 2,459 |
+| Luminal B vs Luminal A | 1,679 | 1,702 |
+
+Adding batch as a covariate **does not reduce** the number of DEGs (it slightly
+increases it, because the batch term absorbs noise). This confirms that the
+within-batch contrasts reflect genuine subtype biology, not technical batch
+effects. The cross-batch contrasts (Basal/HER2 vs Luminal) cannot be adjusted,
+because batch is perfectly confounded with subtype there.
+
 ## Figures
 
 ### Volcano plots
@@ -176,6 +193,7 @@ Rscript stage02/01_de_analysis.R       # fit limma model, write DE tables
 Rscript stage02/02_annotate_probes.R  # annotate probes
 python stage02/03_volcano_heatmap.py  # volcano plots + heatmap
 python stage02/04_top_genes.py         # curated top-genes table
+Rscript stage02/05_batch_adjusted_de.R # batch-adjusted check (within-batch contrasts)
 ```
 
 Note: Steps 1–2 require an R environment with Bioconductor (see `renv.lock`); steps 3–4 run in the project Python environment.

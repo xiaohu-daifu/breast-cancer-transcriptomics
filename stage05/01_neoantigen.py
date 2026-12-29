@@ -32,7 +32,26 @@ def save(name):
     plt.close()
 
 
+def cliffs_delta(x, y):
+    """Cliff's delta effect size (range -1 to 1; 0 = no effect)."""
+    x = np.asarray(x, dtype=float)
+    y = np.asarray(y, dtype=float)
+    n, m = len(x), len(y)
+    gt = (x[:, None] > y[None, :]).sum()
+    lt = (x[:, None] < y[None, :]).sum()
+    return (gt - lt) / (n * m)
+
+
+def epsilon_squared(H, n):
+    """Epsilon-squared effect size for a Kruskal-Wallis H statistic."""
+    return H / (n - 1)
+
+
 df = pd.read_csv(RESULTS_DIR / "thorsson_c1c6_labels_brca.csv")
+# Primary tumors only (exclude normal-adjacent tissue).
+df = df[df["TCGA Subtype"].isin(
+    ["BRCA.LumA", "BRCA.LumB", "BRCA.Basal", "BRCA.Her2"]
+)]
 
 # Keep samples with a valid subtype and complete genomic values.
 valid = df[df["Immune Subtype"].isin(SUBTYPE_COLORS)].copy()
@@ -57,7 +76,8 @@ for col, label in METRICS.items():
         valid.loc[valid["Immune Subtype"] == s, col].dropna() for s in present
     ]
     h, p = kruskal(*groups)
-    print(f"{label}: H = {h:.1f}, p = {p:.2e}")
+    n = sum(len(g) for g in groups)
+    print(f"{label}: H = {h:.1f}, p = {p:.2e}, epsilon^2 = {epsilon_squared(h, n):.3f}")
 
 # ---------------------------------------------------------------------------
 # Pairwise Mann-Whitney U: C2 vs each other subtype
@@ -75,8 +95,9 @@ for col, label in METRICS.items():
             continue
         other = valid.loc[valid["Immune Subtype"] == s, col].dropna()
         u, p = mannwhitneyu(c2_vals, other, alternative="two-sided")
+        d = cliffs_delta(c2_vals.to_numpy(), other.to_numpy())
         direction = "higher" if c2_vals.median() > other.median() else "lower"
-        print(f"  C2 vs {s}: C2 median {c2_vals.median():.1f} vs {other.median():.1f} ({direction}); p = {p:.2e}")
+        print(f"  C2 vs {s}: C2 median {c2_vals.median():.1f} vs {other.median():.1f} ({direction}); p = {p:.2e}; Cliff's delta = {d:+.2f}")
     print()
 
 # ---------------------------------------------------------------------------
