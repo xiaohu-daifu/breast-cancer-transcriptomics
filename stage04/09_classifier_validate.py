@@ -18,8 +18,11 @@ FIGURES_DIR.mkdir(exist_ok=True)
 
 SUBTYPE_ORDER = ["C1", "C2", "C3", "C4", "C5", "C6"]
 
-# TCGA-BRCA ground truth.
+# TCGA-BRCA ground truth (primary tumors only).
 labels = pd.read_csv(RESULTS_DIR / "thorsson_c1c6_labels_brca.csv")
+labels = labels[labels["TCGA Subtype"].isin(
+    ["BRCA.LumA", "BRCA.LumB", "BRCA.Basal", "BRCA.Her2"]
+)]
 tcga_dist = labels["Immune Subtype"].value_counts(normalize=True).reindex(
     SUBTYPE_ORDER, fill_value=0.0
 )

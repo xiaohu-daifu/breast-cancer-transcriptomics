@@ -2,9 +2,9 @@
 
 ## Goal
 
-Characterize Thorsson's C1–C6 immune subtypes in breast cancer and test their
-transferability across cohorts, the foundation for the project's
-immunotherapy-response-signature preprint.
+Characterize Thorsson's C1–C6 immune subtypes in breast cancer and document
+**why** the classifier fails to transfer across platforms (gene-rank
+instability), the core finding of the project's preprint.
 
 This is a **partial reproduction**: I use Thorsson's published determinant
 scores and subtype labels, rather than re-deriving the single-sample gene-set
@@ -12,12 +12,12 @@ scores (ssGSEA) from raw expression.
 
 ## Preprint contribution
 
-> **"Linking breast cancer molecular subtypes to immune subtypes and
-> immunotherapy-response signatures."**
+> **"Gene-rank instability explains why the C1–C6 immune-subtype classifier
+> fails to transfer across RNA-seq and microarray platforms."**
 
 - Verify the C1–C6 structure is recoverable from the determinants (re-clustering).
 - Characterize C1–C6 in BRCA: distribution, PAM50 mapping, survival, immune-cell composition.
-- Document that C1–C6 does not transfer to METABRIC, confirmed with both ad-hoc methods **and the authors' own classifier** (which reproduces the TCGA-BRCA labels as an internal-consistency check but collapses to C4 on METABRIC).
+- Document that C1–C6 does not transfer to METABRIC, and identify the mechanism: **44.3% of the classifier's 99 gene-pair features flip direction** across platforms (gene-rank instability).
 
 ## Paper reference
 
@@ -62,6 +62,9 @@ use the published determinants directly and do **not** re-derive the ssGSEA step
 | 9 | `09_classifier_validate.py` | Distribution-comparison figure | Done |
 | 10 | `10_logistic_recovery.py` | Supervised recovery from determinants (CV) | Done (88%) |
 | 11 | `11_cox_survival.py` | Cox proportional-hazards survival | Done (n.s.) |
+| 12 | `12_gene_rank_transfer.py` | Gene-rank agreement figure (Spearman rho = 0.46) | Done |
+| 13 | `13_dump_pairs.R` | Dump the classifier's 99 gene-pair features | Done |
+| 14 | `14_pair_flip_rate.py` | Pair-flip rate across platforms | Done (44.3%) |
 
 ## Verification result (Phase 3)
 
@@ -139,18 +142,18 @@ data pipeline (gene mapping, orientation, and platform handling).
 ### Transfer to METABRIC (Phase 7)
 
 The classifier does **not** reproduce the TCGA-BRCA distribution on METABRIC
-(n = 1,980):
+(n = 1,980; TCGA ground truth = primary tumors, n = 944):
 
 | Subtype | TCGA-BRCA (ground truth) | METABRIC (official classifier) |
 |---|---|---|
-| C1 | 34.1% | 0.4% |
-| C2 | 36.1% | 37.1% |
-| C3 | 17.6% | 8.6% |
+| C1 | 34.6% | 0.4% |
+| C2 | 36.5% | 37.1% |
+| C3 | 16.7% | 8.6% |
 | C4 | 8.5% | 52.6% |
 | C5 | 0% | 0.05% |
-| C6 | 3.7% | 1.2% |
+| C6 | 3.6% | 1.2% |
 
-C4 is over-assigned (52.6% vs 8.5%) and C1 collapses (0.4% vs 34.1%).
+C4 is over-assigned (52.6% vs 8.5%) and C1 collapses (0.4% vs 34.6%).
 
 ### Conclusion
 
@@ -161,13 +164,15 @@ methods (which also over-assigned C4). The limitation is therefore a property of
 the C1–C6 framework and its training platform, not of any particular transfer
 method.
 
-Two non-exclusive explanations are plausible. First, the classifier's features
-are pairwise gene-order comparisons (`gene_A > gene_B`) over 101 genes, and
-microarray probe intensities do not preserve RNA-seq gene orderings faithfully
-(probe saturation, background, cross-hybridization), flipping a subset of pairs.
-Second, C1–C6 was defined from the signature-derived determinants, and the
-determinants are not openly available, so no platform-agnostic transfer is
-possible without recomputing them.
+The mechanism is **gene-rank instability**. The classifier uses 99 rank-based
+gene-pair features (`gene_a > gene_b`), and the 101 genes are only moderately
+rank-correlated across platforms (Spearman rho = 0.46; Phase 12). Directly,
+**44.3% of the 99 pair features flip their majority direction** between RNA-seq
+and microarray (Phase 14), so the classifier is largely seeing reversed features
+on METABRIC and collapses toward the generic C4 subtype. A second, non-exclusive
+factor is that C1–C6 was defined from the signature-derived determinants, which
+are not openly available, so no platform-agnostic transfer is possible without
+recomputing them.
 
 ## Reproducibility
 
@@ -182,6 +187,11 @@ python stage04/06_transfer_metabric.py
 Rscript stage04/07_classifier_transfer.R
 Rscript stage04/08_classifier_selfcheck.R
 python stage04/09_classifier_validate.py
+python stage04/10_logistic_recovery.py
+python stage04/11_cox_survival.py
+Rscript stage04/13_dump_pairs.R
+python stage04/12_gene_rank_transfer.py
+python stage04/14_pair_flip_rate.py
 ```
 
 Phase 7–8 require the R packages `ImmuneSubtypeClassifier`, `robencla`, and
@@ -199,5 +209,5 @@ The scripts accept the model path as a command-line argument, e.g.
 `Rscript stage04/07_classifier_transfer.R path/to/immune_optimized_99_pairs.rds`.
 
 ## Next steps
-- Stages 5 and 6 complete the arc (see `stage05/`, `stage06/`).
-- The project culminates in `manuscript/main-text.md`.
+- Stages 5 and 6 provide the context (neoantigen/TMB, immunotherapy-response signatures) for why the C2 subtype matters.
+- The project culminates in `manuscript/main-text.md`, which foregrounds the transferability finding.

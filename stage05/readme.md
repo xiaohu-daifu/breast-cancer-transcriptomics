@@ -4,8 +4,9 @@
 
 Correlate neoantigen burden (and tumor mutational burden, TMB) with the C1-C6
 immune subtypes, testing whether the immune-hot C2 (IFN-gamma dominant) subtype
-is also the neoantigen-burdened subtype. This is the first step toward the
-immunotherapy-response-signature claim (Stage 6).
+is also the neoantigen-burdened subtype. This establishes the genomic-burden
+context for why C2 matters (the project's core finding is the classifier's
+transferability; see Stage 4).
 
 ## Why this matters
 

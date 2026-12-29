@@ -1,35 +1,31 @@
-# Breast Cancer: From Molecular Subtype to Immunotherapy
+# Platform transferability of the C1–C6 immune-subtype classifier
 
-A reproducible computational biology project that bridges breast cancer molecular
-subtypes, the immune microenvironment, and immunotherapy response.
+A reproducible computational biology project that documents **why a widely-used
+immune-subtype classifier fails to transfer across expression platforms**, and
+the immunotherapy-relevant context that makes that failure matter.
 
 ## Research Question
 
-> **How do breast cancer molecular subtypes (PAM50) shape the immune landscape, and
-> can a transferable immune-subtype system (C1–C6) identify the tumors most likely
-> to benefit from immunotherapy?**
+> **Does the C1–C6 immune-subtype classifier transfer across expression platforms,
+> and if not, why?**
 
-## The story in three acts
+## The story
 
-**Act 1 · The molecular landscape** *(complete)*
+**Finding** *(complete)* — the official C1–C6 classifier does **not** transfer
+from RNA-seq (TCGA) to microarray (METABRIC): it collapses to C4 (52.6% vs
+8.5%). The mechanism is **gene-rank instability**: the classifier's 101 genes
+show only Spearman rho = 0.46 rank agreement across platforms, and **44.3% of
+its gene-pair features (43 of 97) flip direction** — so the classifier is
+largely seeing reversed features on microarray.
 
-Breast cancer molecular subtypes (Luminal A/B, HER2, Basal) have distinct
-transcriptional programs, established via differential expression and pathway
-enrichment on GSE45827 (Stages 1–3).
+**Context** *(complete)* — Thorsson's **C1–C6 immune subtypes** classify tumor
+immune microenvironments across cancer types. In breast cancer, the IFN-γ
+dominant **C2** subtype is the clinically relevant one: it is immune-hot, carries
+the highest TMB and aneuploidy, scores highest on immunotherapy-response
+signatures (GEP, IFN-γ, PD-L1), and is enriched in Basal/TNBC (~60%).
 
-**Act 2 · The immune landscape** *(complete)*
-
-An orthogonal system, Thorsson's **C1–C6 immune subtypes**, captures the tumor
-microenvironment. I characterize it in breast cancer, **bridge it to molecular
-subtypes (PAM50 ↔ C1–C6)**, and document that it does **not transfer to an
-independent cohort** (a transferability limitation, confirmed even with the
-authors' own classifier).
-
-**Act 3 · Clinical payoff** *(complete)*
-
-The immune subtypes, especially the immune-hot **C2 (IFN-γ dominant)**, mark
-tumors enriched for **TMB, aneuploidy, and T-cell-inflamed signatures**, the
-features that predict **immunotherapy response**.
+**Secondary caveat** *(complete)* — the TCGA BRCA immune-subtype data include
+138 normal-adjacent samples, which inflate neoantigen-subtype associations.
 
 ## Approach (stage map)
 
@@ -38,60 +34,59 @@ Breast cancer transcriptomic datasets
                 │
                 ▼
          _Stages 1–3_
-  Molecular subtype biology      (complete: GSE45827 DE + pathways)
+  Molecular subtype biology      (context: GSE45827 DE + pathways)
                 │
                 ▼
             _Stage 4_
-  Characterize C1–C6  (6 phases)
+  Characterize C1–C6 + transferability + mechanism
                 │
                 ▼
             _Stage 5_
-  Neoantigen burden → correlate with C1–C6
+  Neoantigen / TMB burden
                 │
                 ▼
             _Stage 6_
-  Immunotherapy-response signatures       
+  Immunotherapy-response signatures (context)
 ```
 
 ## Current status
 
 - **Stages 1–3 complete**: data QC, differential expression, pathway enrichment
   on GSE45827 (`stage01/`, `stage02/`, `stage03/`).
-- **Stage 4 complete**: characterized the C1–C6 immune subtypes and documented
-  the transferability limitation (`stage04/`).
-- **Stages 5–6 complete**: neoantigen/TMB correlation and immunotherapy
-  biomarkers (`stage05/`, `stage06/`).
+- **Stage 4 complete**: characterized the C1–C6 immune subtypes, documented the
+  transferability failure, and identified the gene-rank mechanism
+  (`stage04/`).
+- **Stages 5–6 complete**: neoantigen/TMB correlation and immunotherapy-response
+  signatures — the context for why C2 matters (`stage05/`, `stage06/`).
 - **Manuscript drafted**: `manuscript/main-text.md`.
 
 ## Preprint goal
 
 The project culminates in a preprint:
 
-> **"Linking breast cancer molecular subtypes to immune subtypes and
-> immunotherapy-response signatures."**
+> **"Gene-rank instability explains why the C1–C6 immune-subtype classifier
+> fails to transfer across RNA-seq and microarray platforms."**
 
-The intended contribution: link the breast cancer molecular subtypes (GSE45827
-differential expression and pathways) to the immune subtypes (C1–C6), identify
-the **immune-hot** C2 subtype (high TMB, aneuploidy, and T-cell-inflamed
-signatures predictive of immunotherapy response), and document that the
-classification does not transfer across cohorts, even with the authors' own
-classifier.
+The intended contribution: document that the widely-used C1–C6 classifier does
+not transfer across expression platforms, and identify the mechanism — the
+rank-based pair features are unstable across platforms, with 44.3% of them
+flipping direction.
 
 ## Scoping
 
 - **Partial reproduction**: I use Thorsson's published determinant scores and
   subtype labels; I did not re-derive the single-sample gene-set scores (ssGSEA)
   from raw expression.
-- **Transferability limitation**: C1–C6 does not transfer to METABRIC via raw
+- **Transferability finding**: C1–C6 does not transfer to METABRIC via raw
   expression, CIBERSORT fractions, or the authors' own classifier (which
   reproduces the TCGA-BRCA labels as an internal-consistency check but collapses
-  to C4 on the microarray platform). Transfer requires the signature-derived
-  determinants, which are not openly available.
-- **Inferred, not trial-predicted**: immunotherapy sensitivity is inferred from
-  known response biomarkers (neoantigen, TMB, T-cell-inflamed GEP, PD-L1) rather
-  than a direct trial-response prediction (breast-cancer immunotherapy trial
-  transcriptomics is largely controlled-access).
-
+  to C4 on the microarray platform). The mechanism is gene-rank instability.
+- **Characterization as context, not contribution**: the C2 characterization
+  re-confirms Thorsson et al. 2018 and is included as motivation, not as the
+  novel finding.
+- **Inferred, not trial-predicted**: immunotherapy relevance is inferred from
+  known response signatures (TMB, T-cell-inflamed GEP, PD-L1), not a direct
+  trial-response prediction.
 
 ## Note on the Stage 4 paper choice
 
