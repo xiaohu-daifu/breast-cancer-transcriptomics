@@ -25,11 +25,11 @@ subtypes (PAM50 ↔ C1–C6)**, and document that it does **not transfer to an
 independent cohort** (a transferability limitation, confirmed even with the
 authors' own classifier).
 
-**Act 3 · The clinical payoff** *(complete)*
+**Act 3 · Clinical payoff** *(complete)*
 
 The immune subtypes, especially the immune-hot **C2 (IFN-γ dominant)**, mark
-tumors enriched for **neoantigen burden, TMB, and T-cell-inflamed signatures**,
-the features that predict **immunotherapy response**.
+tumors enriched for **TMB, aneuploidy, and T-cell-inflamed signatures**, the
+features that predict **immunotherapy response**.
 
 ## Approach (stage map)
 
@@ -50,7 +50,7 @@ Breast cancer transcriptomic datasets
                 │
                 ▼
             _Stage 6_
-  Immunotherapy biomarker       
+  Immunotherapy-response signatures       
 ```
 
 ## Current status
@@ -67,11 +67,12 @@ Breast cancer transcriptomic datasets
 
 The project culminates in a preprint:
 
-> **"Characterization of the TCGA immune subtypes (C1–C6) in breast cancer as an
-> immunotherapy biomarker, with a documented transferability limitation."**
+> **"Linking breast cancer molecular subtypes to immune subtypes and
+> immunotherapy-response signatures."**
 
-The intended contribution: characterize C1–C6 in breast cancer, identify the
-**immune-hot** C2 subtype (high neoantigen burden, TMB, and T-cell-inflamed
+The intended contribution: link the breast cancer molecular subtypes (GSE45827
+differential expression and pathways) to the immune subtypes (C1–C6), identify
+the **immune-hot** C2 subtype (high TMB, aneuploidy, and T-cell-inflamed
 signatures predictive of immunotherapy response), and document that the
 classification does not transfer across cohorts, even with the authors' own
 classifier.
@@ -83,9 +84,9 @@ classifier.
   from raw expression.
 - **Transferability limitation**: C1–C6 does not transfer to METABRIC via raw
   expression, CIBERSORT fractions, or the authors' own classifier (which
-  reproduces TCGA at 100% accuracy but collapses to C4 on the microarray
-  platform). Transfer requires the signature-derived determinants, which are not
-  openly available.
+  reproduces the TCGA-BRCA labels as an internal-consistency check but collapses
+  to C4 on the microarray platform). Transfer requires the signature-derived
+  determinants, which are not openly available.
 - **Inferred, not trial-predicted**: immunotherapy sensitivity is inferred from
   known response biomarkers (neoantigen, TMB, T-cell-inflamed GEP, PD-L1) rather
   than a direct trial-response prediction (breast-cancer immunotherapy trial

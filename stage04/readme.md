@@ -4,7 +4,7 @@
 
 Characterize Thorsson's C1–C6 immune subtypes in breast cancer and test their
 transferability across cohorts, the foundation for the project's
-immunotherapy-biomarker preprint.
+immunotherapy-response-signature preprint.
 
 This is a **partial reproduction**: I use Thorsson's published determinant
 scores and subtype labels, rather than re-deriving the single-sample gene-set
@@ -12,12 +12,12 @@ scores (ssGSEA) from raw expression.
 
 ## Preprint contribution
 
-> **"Characterization of the TCGA immune subtypes (C1–C6) in breast cancer as an
-> immunotherapy biomarker, with a documented transferability limitation."**
+> **"Linking breast cancer molecular subtypes to immune subtypes and
+> immunotherapy-response signatures."**
 
 - Verify the C1–C6 structure is recoverable from the determinants (re-clustering).
 - Characterize C1–C6 in BRCA: distribution, PAM50 mapping, survival, immune-cell composition.
-- Document that C1–C6 does not transfer to METABRIC, confirmed with both ad-hoc methods **and the authors' own classifier** (which reproduces TCGA at 100% but collapses to C4 on METABRIC).
+- Document that C1–C6 does not transfer to METABRIC, confirmed with both ad-hoc methods **and the authors' own classifier** (which reproduces the TCGA-BRCA labels as an internal-consistency check but collapses to C4 on METABRIC).
 
 ## Paper reference
 
@@ -131,8 +131,10 @@ Thorsson-lab tool) and applied it to both cohorts.
 ### Self-check on TCGA-BRCA (Phase 8)
 
 The classifier reproduces the published labels **exactly** (100% accuracy,
-1,079/1,079 samples; perfect diagonal confusion matrix). This validates both the
-tool and my data pipeline (gene mapping, orientation, and platform handling).
+1,079/1,079 samples; perfect diagonal confusion matrix). This is an
+internal-consistency check, not independent validation: the classifier was
+trained on TCGA pan-cancer data that includes BRCA. It nonetheless confirms my
+data pipeline (gene mapping, orientation, and platform handling).
 
 ### Transfer to METABRIC (Phase 7)
 

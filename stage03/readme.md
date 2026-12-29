@@ -139,4 +139,4 @@ Steps 2 and 5 require network access to the Enrichr API.
 
 Characterize Thorsson et al. 2018's C1-C6 immune subtypes in breast cancer and
 document their transferability, the foundation for the project's
-immunotherapy-biomarker preprint.
+immunotherapy-response-signature preprint.
