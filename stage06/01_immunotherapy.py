@@ -1,5 +1,5 @@
 """
-Stage 6: Immunotherapy biomarker.
+Stage 6: Immunotherapy-response signatures.
 
 Scores the known immunotherapy-response signatures (T-cell-inflamed GEP,
 IFN-gamma, PD-L1) from the TCGA-BRCA expression and tests whether the
@@ -69,9 +69,20 @@ def epsilon_squared(H, n):
     return H / (n - 1)
 
 
-# ---------------------------------------------------------------------------
+def bh_adjust(pvals):
+    """Benjamini-Hochberg FDR correction for a set of p-values."""
+    pvals = np.asarray(pvals, dtype=float)
+    n = len(pvals)
+    order = np.argsort(pvals)
+    adj_sorted = pvals[order] * n / np.arange(1, n + 1)
+    adj_sorted = np.minimum.accumulate(adj_sorted[::-1])[::-1]
+    adjusted = np.empty(n)
+    adjusted[order] = adj_sorted
+    return np.minimum(adjusted, 1.0)
+
+
+
 # 1. Load expression + labels
-# ---------------------------------------------------------------------------
 
 expr = pd.read_csv(EXPRESSION_PATH, index_col=0)
 expr = np.log2(expr + 1)
@@ -86,9 +97,8 @@ labels = labels[labels['TCGA Subtype'].isin(
     ['BRCA.LumA', 'BRCA.LumB', 'BRCA.Basal', 'BRCA.Her2']
 )]
 
-# ---------------------------------------------------------------------------
 # 2. Verify gene mapping + score signatures
-# ---------------------------------------------------------------------------
+
 
 def signature_score(genes):
     """Geometric mean of the genes' expression (log2 space: mean of log2)."""
@@ -139,15 +149,18 @@ for col, label in [("GEP", "T-cell-inflamed GEP"), ("IFN_gamma", "IFN-gamma"), (
     n = sum(len(g) for g in groups)
     print(f"\n{label}: Kruskal-Wallis H={h:.1f}, p={p:.2e}, epsilon^2={epsilon_squared(h, n):.3f}")
     c2 = df[df["Immune Subtype"] == "C2"][col]
-    for s in present:
-        if s == "C2":
-            continue
+    others = [s for s in present if s != "C2"]
+    rows = []
+    for s in others:
         other = df[df["Immune Subtype"] == s][col]
         _, pw = mannwhitneyu(c2, other, alternative="two-sided")
         d = cliffs_delta(c2.to_numpy(), other.to_numpy())
-        print(f"  C2 ({c2.median():.2f}) vs {s} ({other.median():.2f}): p={pw:.2e}; Cliff's delta={d:+.2f}")
+        rows.append((s, pw, d, other.median()))
+    padj = bh_adjust([r[1] for r in rows])
+    for (s, pw, d, med), pa in zip(rows, padj):
+        print(f"  C2 ({c2.median():.2f}) vs {s} ({med:.2f}): p={pw:.2e} (BH {pa:.2e}); Cliff's delta={d:+.2f}")
 
-# ---------------------------------------------------------------------------
+
 # 5. Box plots
 # ---------------------------------------------------------------------------
 

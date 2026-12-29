@@ -1,4 +1,4 @@
-# Stage 6: Immunotherapy biomarker
+# Stage 6: Immunotherapy-response signatures
 
 ## Goal
 

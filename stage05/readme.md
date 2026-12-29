@@ -5,7 +5,7 @@
 Correlate neoantigen burden (and tumor mutational burden, TMB) with the C1-C6
 immune subtypes, testing whether the immune-hot C2 (IFN-gamma dominant) subtype
 is also the neoantigen-burdened subtype. This is the first step toward the
-immunotherapy-biomarker claim (Stage 6).
+immunotherapy-response-signature claim (Stage 6).
 
 ## Why this matters
 
@@ -23,7 +23,7 @@ payoff.
 | SNV / indel neoantigen counts | same file (Thorsson suppl. `mmc2.xlsx`) | available |
 | Nonsilent mutation rate (TMB) | same file | available |
 | Aneuploidy score | same file | available |
-| TCGA-BRCA mutation MAF | cBioPortal / GDC | not yet downloaded |
+| TCGA-BRCA mutation MAF | cBioPortal / GDC | fetched via API (`02_neoantigen_de_novo.py`) |
 
 The Thorsson supplementary already annotates each TCGA-BRCA sample with its
 neoantigen count and TMB, so the primary analysis can run on data already in
@@ -38,9 +38,9 @@ hand. The de-novo neoantigen prediction (from the MAF) is an optional extension.
    - Pairwise Mann-Whitney U (C2 vs each other subtype).
    - Figure: neoantigen and TMB by C1-C6 subtype (box plots).
 
-2. **Extension**: compute neoantigen burden de novo from the TCGA mutation MAF,
-   demonstrating the neoantigen-prediction pipeline (HLA typing + peptide-MHC
-   binding via MHCflurry or netMHCpan). This is the TRON/BioNTech-relevant skill.
+2. **Extension**: the full de-novo neoantigen prediction was scoped out (it needs
+   raw RNA-seq for HLA typing). A minimal MHCflurry smoke test
+   (`03_mhcflurry_smoke.py`) demonstrates the binding-prediction pipeline.
 
 ## Results
 
@@ -79,16 +79,29 @@ finding on tumor-only data: **C2 has the highest TMB** (median 1.67 vs
 0.90-1.43 for other subtypes), significant across subtypes (Kruskal-Wallis
 p = 9.4e-17) and in every pairwise C2 comparison (all p < 3.4e-3).
 
-## De-novo neoantigen prediction (blocked, optional)
+## De-novo neoantigen prediction (smoke test only)
 
-The full neoantigen pipeline (mutation -> peptide -> MHC binding via MHCflurry)
-was not completed: MHCflurry could not be installed (heavy tensorflow dependency
-at the time). This is an optional skill-add, not really required for the finding, which
-is already established from the published neoantigen values (primary analysis)
-and the de-novo TMB.
+The full de-novo neoantigen pipeline (patient-specific HLA typing, proteome-wide
+peptide extraction, and per-sample binding prediction) was deliberately scoped
+out. It requires raw RNA-seq reads for HLA typing (terabytes for TCGA-BRCA), and
+the neoantigen finding is already established from the published values (primary
+analysis) and the de-novo TMB.
 
-Note: MHCflurry has since (v2.2.0+) moved from a TensorFlow/Keras backend to
-PyTorch, so the de-novo neoantigen step is now more feasible to install and run.
+Instead, a minimal, committed smoke test (`03_mhcflurry_smoke.py`) demonstrates
+the binding-prediction pipeline: 300 synthetic 9-mer peptides predicted against 6
+common HLA class I alleles in a dedicated Python 3.12 environment (CPU-only
+torch, no GPU). Known HLA-A*02:01 binders are recovered as strong binders (8-35
+nM), while random 9-mers are mostly non-binders (median 25,829 nM; 2.4% below
+the 500 nM threshold), confirming the pipeline works.
+
+Environment setup (no GPU packages):
+
+```text
+uv venv --python 3.12 .venv-neo
+uv pip install --python .venv-neo/bin/python --index-url https://download.pytorch.org/whl/cpu torch
+uv pip install --python .venv-neo/bin/python "mhcflurry>=2.5,<2.6"
+.venv-neo/bin/mhcflurry-downloads fetch models_class1_presentation
+```
 
 ## Next steps
 

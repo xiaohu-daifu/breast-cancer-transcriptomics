@@ -47,6 +47,18 @@ def epsilon_squared(H, n):
     return H / (n - 1)
 
 
+def bh_adjust(pvals):
+    """Benjamini-Hochberg FDR correction for a set of p-values."""
+    pvals = np.asarray(pvals, dtype=float)
+    n = len(pvals)
+    order = np.argsort(pvals)
+    adj_sorted = pvals[order] * n / np.arange(1, n + 1)
+    adj_sorted = np.minimum.accumulate(adj_sorted[::-1])[::-1]
+    adjusted = np.empty(n)
+    adjusted[order] = adj_sorted
+    return np.minimum(adjusted, 1.0)
+
+
 df = pd.read_csv(RESULTS_DIR / "thorsson_c1c6_labels_brca.csv")
 # Primary tumors only (exclude normal-adjacent tissue).
 df = df[df["TCGA Subtype"].isin(
@@ -79,28 +91,30 @@ for col, label in METRICS.items():
     n = sum(len(g) for g in groups)
     print(f"{label}: H = {h:.1f}, p = {p:.2e}, epsilon^2 = {epsilon_squared(h, n):.3f}")
 
-# ---------------------------------------------------------------------------
-# Pairwise Mann-Whitney U: C2 vs each other subtype
-# ---------------------------------------------------------------------------
 
-print("\n=== Pairwise Mann-Whitney U: C2 vs others ===\n")
+# Pairwise Mann-Whitney U: C2 vs each other subtype
+
+print("\n=== Pairwise Mann-Whitney U: C2 vs others (BH-corrected) ===\n")
 
 c2 = valid[valid["Immune Subtype"] == "C2"]
 
 for col, label in METRICS.items():
     c2_vals = c2[col].dropna()
-    print(f"{label}:")
-    for s in present:
-        if s == "C2":
-            continue
+    others = [s for s in present if s != "C2"]
+    rows = []
+    for s in others:
         other = valid.loc[valid["Immune Subtype"] == s, col].dropna()
         u, p = mannwhitneyu(c2_vals, other, alternative="two-sided")
         d = cliffs_delta(c2_vals.to_numpy(), other.to_numpy())
-        direction = "higher" if c2_vals.median() > other.median() else "lower"
-        print(f"  C2 vs {s}: C2 median {c2_vals.median():.1f} vs {other.median():.1f} ({direction}); p = {p:.2e}; Cliff's delta = {d:+.2f}")
+        rows.append((s, p, d, other.median()))
+    padj = bh_adjust([r[1] for r in rows])
+    print(f"{label}:")
+    for (s, p, d, med), pa in zip(rows, padj):
+        direction = "higher" if c2_vals.median() > med else "lower"
+        print(f"  C2 vs {s}: C2 median {c2_vals.median():.1f} vs {med:.1f} ({direction}); p = {p:.2e} (BH {pa:.2e}); Cliff's delta = {d:+.2f}")
     print()
 
-# ---------------------------------------------------------------------------
+
 # Box plots
 # ---------------------------------------------------------------------------
 
