@@ -35,9 +35,7 @@ def save(name):
     plt.close()
 
 
-# ---------------------------------------------------------------------------
 # 1. Build TCGA centroids
-# ---------------------------------------------------------------------------
 
 tcga = pd.read_csv(DATA_DIR / "tcga_brca" / "expression.csv.gz", index_col=0)
 tcga = np.log2(tcga + 1)
@@ -60,9 +58,7 @@ for subtype in SUBTYPE_ORDER:
 
 centroid_df = pd.DataFrame(centroids)
 
-# ---------------------------------------------------------------------------
 # 2. Load METABRIC + common genes
-# ---------------------------------------------------------------------------
 
 metabric = pd.read_csv(DATA_DIR / "metabric" / "expression.csv.gz", index_col=0)
 if metabric.median().median() > 50:
@@ -95,9 +91,7 @@ assign_df.columns = ["sample_id", "Immune Subtype"]
 assign_df.to_csv(RESULTS_DIR / "metabric_c1c6_assignment.csv", index=False)
 print(f"\nSaved assignments to {RESULTS_DIR / 'metabric_c1c6_assignment.csv'}")
 
-# ---------------------------------------------------------------------------
 # 3. Validate: survival
-# ---------------------------------------------------------------------------
 
 clinical = pd.read_csv(DATA_DIR / "metabric" / "clinical_patient.csv")
 
@@ -129,9 +123,7 @@ plt.title("Overall survival by transferred C1-C6 subtype (METABRIC)")
 plt.legend(title="Subtype")
 save("metabric_c1c6_survival.png")
 
-# ---------------------------------------------------------------------------
 # 4. Validate: PAM50 mapping + distribution
-# ---------------------------------------------------------------------------
 
 pam = clinical[[id_col, "CLAUDIN_SUBTYPE"]].merge(
     assign_df, left_on=id_col, right_on="sample_id"

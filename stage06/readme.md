@@ -61,7 +61,8 @@ also partly immune-active via a TGF-beta-suppressed program.
 
 Effect sizes are large throughout: Kruskal-Wallis epsilon-squared is 0.33 (GEP),
 0.36 (IFN-gamma), and 0.22 (PD-L1), with Cliff's delta up to +0.90 (GEP, C2 vs
-C4) and +0.87 (IFN-gamma, C2 vs C4).
+C4) and +0.87 (IFN-gamma, C2 vs C4). (Pairwise p-values are Benjamini-Hochberg
+corrected within each signature; the conclusions are unchanged by the correction.)
 
 ## Next steps
 

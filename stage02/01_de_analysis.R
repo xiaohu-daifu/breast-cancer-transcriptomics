@@ -1,18 +1,14 @@
-# ============================================================
+
 # Stage 02: Differential Expression Analysis
 # Dataset: GSE45827
 # Method: limma
-# ============================================================
 
-# -----------------------------
+
 # 1. Load packages
-# -----------------------------
 
 library(limma)
 
-# -----------------------------
 # 2. File paths
-# -----------------------------
 
 expression_file <- "data/GSE45827_expression.csv"
 metadata_file <- "data/GSE45827_metadata.csv"
@@ -23,9 +19,7 @@ if (!dir.exists(results_dir)) {
   dir.create(results_dir, recursive = TRUE)
 }
 
-# -----------------------------
 # 3. Load data
-# -----------------------------
 
 expression <- read.csv(
   expression_file,
@@ -42,9 +36,7 @@ metadata <- read.csv(
 cat("Expression dimensions:", dim(expression), "\n")
 cat("Metadata dimensions:", dim(metadata), "\n")
 
-# -----------------------------
 # 4. Prepare expression matrix
-# -----------------------------
 
 # ID_REF contains Affymetrix probe IDs
 probe_ids <- expression$ID_REF
@@ -59,17 +51,13 @@ rownames(expr) <- probe_ids
 
 cat("Expression matrix:", dim(expr), "\n")
 
-# -----------------------------
 # 5. Transpose to samples x probes
-# -----------------------------
 
 expr <- t(expr)
 
 cat("Transposed expression matrix:", dim(expr), "\n")
 
-# -----------------------------
 # 6. Align metadata
-# -----------------------------
 
 rownames(metadata) <- metadata$sample_id
 
@@ -83,9 +71,7 @@ stopifnot(identical(
 
 cat("Sample alignment verified.\n")
 
-# -----------------------------
 # 7. Define subtype factor
-# -----------------------------
 
 metadata$subtype <- factor(
   metadata$subtype,
@@ -100,9 +86,7 @@ metadata$subtype <- factor(
 cat("\nSubtype counts:\n")
 print(table(metadata$subtype))
 
-# -----------------------------
 # 8. Remove probes with low variance
-# -----------------------------
 
 probe_variance <- apply(expr, 2, var)
 
@@ -114,9 +98,7 @@ cat("\nProbes before filtering:", ncol(expr), "\n")
 cat("Probes after filtering:", ncol(expr_filtered), "\n")
 cat("Probes removed:", sum(!keep), "\n")
 
-# -----------------------------
 # 9. Create design matrix
-# -----------------------------
 
 design <- model.matrix(
   ~ 0 + subtype,
@@ -133,18 +115,14 @@ colnames(design) <- c(
 cat("\nDesign matrix:\n")
 print(head(design))
 
-# -----------------------------
 # 10. Fit limma model
-# -----------------------------
 
 fit <- lmFit(
   t(expr_filtered),
   design
 )
 
-# -----------------------------
 # 11. Define biological contrasts
-# -----------------------------
 
 contrasts <- makeContrasts(
   Basal_vs_LuminalA = Basal - Luminal_A,
@@ -156,9 +134,7 @@ contrasts <- makeContrasts(
   levels = design
 )
 
-# -----------------------------
 # 12. Fit contrasts + empirical Bayes
-# -----------------------------
 
 fit2 <- contrasts.fit(
   fit,
@@ -167,9 +143,7 @@ fit2 <- contrasts.fit(
 
 fit2 <- eBayes(fit2)
 
-# -----------------------------
 # 13. Save DE results
-# -----------------------------
 
 contrast_names <- colnames(contrasts)
 
@@ -209,9 +183,7 @@ for (contrast_name in contrast_names) {
   )
 }
 
-# -----------------------------
 # 14. Summary
-# -----------------------------
 
 cat("\n========================================\n")
 cat("Differential expression analysis complete\n")

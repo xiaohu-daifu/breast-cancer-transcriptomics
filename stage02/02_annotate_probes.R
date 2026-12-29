@@ -1,9 +1,7 @@
-# ============================================================
 # Stage 02: Probe Annotation
 # Dataset: GSE45827
 # Platform: Affymetrix Human Genome U133 Plus 2.0
 # Annotation: hgu133plus2.db
-# ============================================================
 
 source("renv/activate.R")
 
@@ -26,9 +24,7 @@ contrast_files <- contrast_files[
 cat("Files to annotate:\n")
 print(contrast_files)
 
-# ------------------------------------------------------------
 # Annotation function
-# ------------------------------------------------------------
 
 annotate_de <- function(file) {
 
@@ -59,9 +55,7 @@ annotate_de <- function(file) {
   cat("DE rows:", nrow(results), "\n")
   cat("Annotation rows:", nrow(annotation), "\n")
 
-  # ----------------------------------------------------------
   # Mapping diagnostics
-  # ----------------------------------------------------------
 
   input_probes <- unique(results$Probe_ID)
   mapped_probes <- unique(annotation$PROBEID)
@@ -95,9 +89,7 @@ annotate_de <- function(file) {
     "\n"
   )
 
-  # ----------------------------------------------------------
   # Collapse multiple annotation rows
-  # ----------------------------------------------------------
 
   annotation_collapsed <- aggregate(
     cbind(
@@ -121,9 +113,7 @@ annotate_de <- function(file) {
     }
   )
 
-  # ----------------------------------------------------------
   # Merge annotation with DE results
-  # ----------------------------------------------------------
 
   annotated <- merge(
     results,
@@ -141,9 +131,7 @@ annotate_de <- function(file) {
 
   rownames(annotated) <- NULL
 
-  # ----------------------------------------------------------
   # Save
-  # ----------------------------------------------------------
 
   output_file <- sub(
     "\\.csv$",
@@ -162,9 +150,7 @@ annotate_de <- function(file) {
   return(annotated)
 }
 
-# ------------------------------------------------------------
 # Run annotation for all contrasts
-# ------------------------------------------------------------
 
 annotated_results <- lapply(
   contrast_files,

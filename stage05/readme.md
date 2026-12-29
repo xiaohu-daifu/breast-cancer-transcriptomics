@@ -69,7 +69,8 @@ over-represented in C2). This nuance is carried forward to Stage 6.
 Effect sizes quantify this hierarchy: Kruskal-Wallis epsilon-squared is 0.097
 (TMB), 0.072 (aneuploidy), and only 0.038 (neoantigen); Cliff's delta for C2 vs
 C3 is +0.48 (TMB), +0.43 (aneuploidy), and +0.33 (neoantigen). The neoantigen
-effect is the smallest of the three.
+effect is the smallest of the three. (Pairwise p-values are Benjamini-Hochberg
+corrected within each metric; the conclusions are unchanged by the correction.)
 
 ## De-novo TMB (done)
 
@@ -82,7 +83,7 @@ p = 9.4e-17) and in every pairwise C2 comparison (all p < 3.4e-3).
 ## De-novo neoantigen prediction (smoke test only)
 
 The full de-novo neoantigen pipeline (patient-specific HLA typing, proteome-wide
-peptide extraction, and per-sample binding prediction) was deliberately scoped
+peptide extraction, and per-sample binding prediction) was scoped
 out. It requires raw RNA-seq reads for HLA typing (terabytes for TCGA-BRCA), and
 the neoantigen finding is already established from the published values (primary
 analysis) and the de-novo TMB.

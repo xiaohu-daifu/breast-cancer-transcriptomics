@@ -1,6 +1,4 @@
-# ============================================================
 # Stage 02 (Phase 5): Batch-adjusted differential expression
-# ============================================================
 # For the two batch-clean contrasts (Basal vs HER2, Luminal A vs Luminal B),
 # re-fit the limma model with processing `batch` as a covariate and compare the
 # number of DEGs to the unadjusted model. The cross-batch contrasts

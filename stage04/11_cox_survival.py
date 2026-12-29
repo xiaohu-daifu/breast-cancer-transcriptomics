@@ -34,9 +34,7 @@ surv["event"] = surv["OS"].astype(int)
 
 print(f"Tumor samples with survival + C1-C6: {len(surv)}")
 
-# ---------------------------------------------------------------------------
 # Model 1: C1-C6 as one-hot covariates (reference = C2).
-# ---------------------------------------------------------------------------
 
 dummies = pd.get_dummies(surv["Immune Subtype"], prefix="", prefix_sep="")
 dummies = dummies.drop(columns=["C2"])  # C2 becomes the reference level
@@ -52,9 +50,7 @@ print("Hazard ratio of each subtype relative to C2:")
 summary = cph1.summary[["exp(coef)", "p"]].round(3)
 print(summary.to_string())
 
-# ---------------------------------------------------------------------------
 # Model 2: C2 (immune-hot) + Basal indicator (independence from PAM50).
-# ---------------------------------------------------------------------------
 
 data2 = surv.copy()
 data2["is_C2"] = (data2["Immune Subtype"] == "C2").astype(int)

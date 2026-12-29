@@ -78,9 +78,7 @@ METRICS = {
     "Aneuploidy Score": "Aneuploidy score",
 }
 
-# ---------------------------------------------------------------------------
 # Kruskal-Wallis across subtypes
-# ---------------------------------------------------------------------------
 
 print("=== Kruskal-Wallis across subtypes ===\n")
 for col, label in METRICS.items():
@@ -116,7 +114,6 @@ for col, label in METRICS.items():
 
 
 # Box plots
-# ---------------------------------------------------------------------------
 
 fig, axes = plt.subplots(1, 3, figsize=(16, 4.5))
 

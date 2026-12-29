@@ -57,9 +57,7 @@ df = df[df["TCGA Subtype"].isin(
 )]
 valid = df[df["Immune Subtype"].isin(SUBTYPE_ORDER)].copy()
 
-# ---------------------------------------------------------------------------
 # 1. Distribution
-# ---------------------------------------------------------------------------
 
 counts = valid["Immune Subtype"].value_counts().reindex(
     [s for s in SUBTYPE_ORDER if s in valid["Immune Subtype"].unique()]
@@ -74,9 +72,7 @@ for i, v in enumerate(counts.values):
     plt.text(i, v, str(v), ha="center", va="bottom")
 save("c1c6_distribution.png")
 
-# ---------------------------------------------------------------------------
 # 2. Kaplan-Meier overall survival
-# ---------------------------------------------------------------------------
 
 surv = valid[["Immune Subtype", "OS", "OS Time"]].dropna().copy()
 surv["OS Time"] = surv["OS Time"] / 365.25  # days -> years
@@ -104,9 +100,7 @@ print(f"Multivariate log-rank p-value (all subtypes): {p:.3g}")
 
 save("c1c6_survival.png")
 
-# ---------------------------------------------------------------------------
 # 3. CIBERSORT immune-cell composition (heatmap)
-# ---------------------------------------------------------------------------
 
 comp = valid.groupby("Immune Subtype")[CIBERSORT].mean().reindex(
     [s for s in SUBTYPE_ORDER if s in valid["Immune Subtype"].unique()]
@@ -120,9 +114,7 @@ plt.xlabel("Cell type")
 plt.ylabel("Immune subtype")
 save("c1c6_cibersort.png")
 
-# ---------------------------------------------------------------------------
 # 4. TMB / aneuploidy / neoantigen
-# ---------------------------------------------------------------------------
 
 metrics = {
     "Nonsilent Mutation Rate": "TMB (nonsilent mut/Mb)",

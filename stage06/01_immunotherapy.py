@@ -123,9 +123,7 @@ ifng = signature_score(IFNG_GENES)
 pdl1 = expr.loc[GENE_ENTREZ["CD274"]] if GENE_ENTREZ["CD274"] in expr.index else None
 print("PD-L1 (CD274):", "present" if pdl1 is not None else "MISSING")
 
-# ---------------------------------------------------------------------------
 # 3. Merge with C1-C6 labels
-# ---------------------------------------------------------------------------
 
 scores = pd.DataFrame({
     "patient": expr.columns,
@@ -139,9 +137,7 @@ print(f"\nSamples with subtype: {len(df)}")
 
 present = sorted(df["Immune Subtype"].unique())
 
-# ---------------------------------------------------------------------------
 # 4. Statistical tests
-# ---------------------------------------------------------------------------
 
 for col, label in [("GEP", "T-cell-inflamed GEP"), ("IFN_gamma", "IFN-gamma"), ("PDL1", "PD-L1")]:
     groups = [df.loc[df["Immune Subtype"] == s, col].dropna() for s in present]
@@ -162,7 +158,6 @@ for col, label in [("GEP", "T-cell-inflamed GEP"), ("IFN_gamma", "IFN-gamma"), (
 
 
 # 5. Box plots
-# ---------------------------------------------------------------------------
 
 fig, axes = plt.subplots(1, 3, figsize=(16, 4.5))
 for ax, (col, label) in zip(axes, [("GEP", "T-cell-inflamed GEP"), ("IFN_gamma", "IFN-gamma"), ("PDL1", "PD-L1")]):
@@ -178,9 +173,7 @@ for ax, (col, label) in zip(axes, [("GEP", "T-cell-inflamed GEP"), ("IFN_gamma",
 plt.suptitle("Immunotherapy-response signatures by C1-C6 subtype (TCGA-BRCA)", y=1.02)
 save("immunotherapy_signatures.png")
 
-# ---------------------------------------------------------------------------
 # 6. Save
-# ---------------------------------------------------------------------------
 
 df.to_csv(RESULTS_DIR / "c1c6_immunotherapy_scores.csv", index=False)
 print(f"\nSaved scores to {RESULTS_DIR / 'c1c6_immunotherapy_scores.csv'}")

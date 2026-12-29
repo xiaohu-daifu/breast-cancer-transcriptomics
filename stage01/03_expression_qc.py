@@ -48,10 +48,7 @@ expression_values = expression.iloc[:, 1:]
 
 sample_ids = expression.columns[1:]
 
-# ---------------------------------------------------------------------------
 # 1. Expression value distribution
-# ---------------------------------------------------------------------------
-
 values = expression_values.to_numpy().flatten()
 
 plt.figure(figsize=(8, 5))
@@ -63,9 +60,7 @@ plt.title("GSE45827 expression value distribution")
 
 save_figure("expression_distribution.png")
 
-# ---------------------------------------------------------------------------
 # 2. Sample-wise expression distributions
-# ---------------------------------------------------------------------------
 
 plt.figure(figsize=(12, 5))
 plt.boxplot(
@@ -79,9 +74,7 @@ plt.title("Expression distribution across samples")
 
 save_figure("sample_expression_boxplot.png")
 
-# ---------------------------------------------------------------------------
 # 3. Outlier detection (per-sample mean z-score)
-# ---------------------------------------------------------------------------
 
 sample_means = expression_values.mean(axis=0)
 
@@ -95,9 +88,7 @@ print(f"Samples flagged: {int(outlier_flags.sum())}")
 if outlier_flags.any():
     print(mean_z[outlier_flags])
 
-# ---------------------------------------------------------------------------
 # 4. Low-variance filtering
-# ---------------------------------------------------------------------------
 
 X = expression_values.T
 
@@ -114,9 +105,7 @@ print(
     f"(threshold > {variance_threshold}): {X.shape}"
 )
 
-# ---------------------------------------------------------------------------
 # 5. Principal component analysis by subtype
-# ---------------------------------------------------------------------------
 
 pca = PCA(n_components=2)
 
@@ -157,9 +146,7 @@ plt.legend(title="Subtype")
 
 save_figure("pca_subtypes.png")
 
-# ---------------------------------------------------------------------------
 # 6. Batch-variable assessment
-# ---------------------------------------------------------------------------
 
 pca_df["batch"] = metadata.loc[sample_ids, "batch"].astype(str)
 pca_df["hybridization"] = metadata.loc[
@@ -201,9 +188,7 @@ print(
     )
 )
 
-# ---------------------------------------------------------------------------
 # 7. Heatmap of top variable genes
-# ---------------------------------------------------------------------------
 
 N_TOP_GENES = 50
 
@@ -254,9 +239,7 @@ plt.suptitle(
 
 save_figure("heatmap_top50_variable_genes.png")
 
-# ---------------------------------------------------------------------------
 # 8. Sample correlation heatmap
-# ---------------------------------------------------------------------------
 
 sample_corr = X.T.corr()
 

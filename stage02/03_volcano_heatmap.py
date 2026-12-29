@@ -69,9 +69,7 @@ def save_figure(name):
     plt.close()
 
 
-# ---------------------------------------------------------------------------
 # Volcano plots
-# ---------------------------------------------------------------------------
 
 for contrast in CONTRASTS:
 
@@ -143,9 +141,7 @@ for contrast in CONTRASTS:
 
     save_figure(f"volcano_{contrast}.png")
 
-# ---------------------------------------------------------------------------
 # Heatmap of top 50 differentially expressed genes
-# ---------------------------------------------------------------------------
 
 expr = pd.read_csv(EXPRESSION_PATH, index_col=0)
 metadata = pd.read_csv(METADATA_PATH).set_index("sample_id")
